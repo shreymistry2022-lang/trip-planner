@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import { differenceInCalendarDays, parseISO } from "date-fns";
-import { updateStore, createId, appendActivity, LOCAL_USER_ID } from "@/lib/local-store";
+import { loadStore, updateStore, createId, appendActivity, LOCAL_USER_ID } from "@/lib/local-store";
+import { IS_DEMO_MODE, DEMO_MAX_CUSTOM_TRIPS } from "@/lib/demo-mode";
 import { SUPPORTED_CURRENCIES, TRIP_STATUSES, TRIP_TYPES } from "@/lib/constants";
 import { tripSchema } from "@/lib/validations";
 import type { Trip } from "@/types/database";
@@ -119,6 +120,18 @@ export function TripFormDialog({
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message || "Please check all fields");
       return;
+    }
+
+    if (!initialTrip && IS_DEMO_MODE) {
+      const customCount = loadStore().trips.filter(
+        (t) => !t.is_demo && !t.archived_at
+      ).length;
+      if (customCount >= DEMO_MAX_CUSTOM_TRIPS) {
+        setError(
+          `Demo mode is limited to ${DEMO_MAX_CUSTOM_TRIPS} custom trip. Purchase the Full Edition to create unlimited trips.`
+        );
+        return;
+      }
     }
 
     setSaving(true);

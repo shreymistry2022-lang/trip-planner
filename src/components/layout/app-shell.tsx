@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { cn, getInitials } from "@/lib/utils";
 import { loadStore, seedDemoTripInStore } from "@/lib/local-store";
+import { IS_DEMO_MODE, getCheckoutUrl } from "@/lib/demo-mode";
 import { COLOR_THEMES } from "@/lib/themes";
 import { useColorTheme } from "@/components/ui/theme-provider";
 import { GlobalSearchDialog } from "./global-search";
@@ -207,17 +208,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </Link>
               );
             })}
-            <a
-              href="/downloads/trip-planner-offline.zip"
-              download="trip-planner-offline.zip"
-              title={collapsed ? "Download Offline HTML (.zip)" : undefined}
-              className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-accent-primary hover:bg-accent-soft/60 transition-colors"
-            >
-              <span className="shrink-0">
-                <HardDriveDownload className="h-4 w-4" />
-              </span>
-              {!collapsed && <span className="truncate">Offline App (.zip)</span>}
-            </a>
+            {IS_DEMO_MODE ? (
+              <Link
+                href="/demo#pricing"
+                className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-accent-primary hover:bg-accent-soft/60 transition-colors"
+              >
+                <span className="shrink-0">
+                  <HardDriveDownload className="h-4 w-4" />
+                </span>
+                {!collapsed && (
+                  <span className="truncate">Get Offline App (Pro)</span>
+                )}
+              </Link>
+            ) : (
+              <a
+                href="/downloads/trip-planner-offline.zip"
+                download="trip-planner-offline.zip"
+                title={collapsed ? "Download Offline HTML (.zip)" : undefined}
+                className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-accent-primary hover:bg-accent-soft/60 transition-colors"
+              >
+                <span className="shrink-0">
+                  <HardDriveDownload className="h-4 w-4" />
+                </span>
+                {!collapsed && <span className="truncate">Offline App (.zip)</span>}
+              </a>
+            )}
           </div>
         </nav>
 
@@ -245,6 +260,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Column */}
       <div className="flex min-w-0 flex-1 flex-col">
+        {IS_DEMO_MODE && (
+          <div className="bg-accent-primary text-white px-4 py-2 text-xs flex flex-wrap items-center justify-center gap-3 no-print">
+            <span>
+              <strong>Interactive Demo Mode</strong> — Explore with sample data (limited to 1 custom trip; exports &amp; Offline HTML locked).
+            </span>
+            <a
+              href={getCheckoutUrl()}
+              className="rounded-lg bg-white px-2.5 py-1 font-bold text-accent-primary hover:opacity-90"
+            >
+              Buy Full Version →
+            </a>
+          </div>
+        )}
         {/* Top Header */}
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-border-subtle bg-surface/95 px-4 backdrop-blur-sm sm:px-6 no-print">
           <div className="flex items-center gap-3">
