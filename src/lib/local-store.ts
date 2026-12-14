@@ -191,10 +191,13 @@ export function seedDemoTripInStore(): string {
   const now = new Date();
   const nowIso = now.toISOString();
 
-  // If demo trips already exist, return the first one without duplicating
-  const existingDemo = store.trips.find((t) => t.is_demo && !t.archived_at);
-  if (existingDemo) {
-    return existingDemo.id;
+  const existingNames = new Set(store.trips.map((t) => t.name));
+  const hasAllThree =
+    existingNames.has("Sample Demo: Amalfi & Rome Escape") &&
+    existingNames.has("Sample Demo: Kyoto & Tokyo Spring") &&
+    existingNames.has("Sample Demo: Swiss Alps Retreat");
+  if (hasAllThree) {
+    return store.trips.find((t) => t.is_demo)?.id || store.trips[0].id;
   }
 
   const start = addDays(now, 35);
@@ -676,13 +679,17 @@ export function seedDemoTripInStore(): string {
     nextGoals[0].status = "planning";
   }
 
+  const tripsToAdd = [trip, trip2, trip3].filter(
+    (t) => !existingNames.has(t.name)
+  );
+
   updateStore(
     (prev) =>
       appendActivity(
         {
           ...prev,
           travellers: [...prev.travellers, ...extraTravellers],
-          trips: [trip, trip2, trip3, ...prev.trips],
+          trips: [...tripsToAdd, ...prev.trips],
           destinations: [...prev.destinations, ...dests],
           tripMembers: [...prev.tripMembers, ...newMembers],
           monthlyBudgets: nextMonthlyBudgets,
