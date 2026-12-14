@@ -6,16 +6,16 @@
   <title>Trip Planner — Offline Edition</title>
   <style>
     :root {
-      --bg: #F7F8F7;
+      --bg: #EEF2F1;
       --surface: #FFFFFF;
-      --text: #202B35;
-      --muted: #78828B;
-      --teal: #286E70;
-      --teal-hover: #20595B;
-      --teal-soft: #E8F1EF;
-      --terracotta: #D18A70;
-      --border: #E7EAE8;
-      --success: #43876E;
+      --text: #111827;
+      --muted: #4B5563;
+      --teal: #1D5E61;
+      --teal-hover: #15474A;
+      --teal-soft: #DCECEB;
+      --terracotta: #C86D51;
+      --border: #D1DBD9;
+      --success: #2E7D5B;
       --warning: #D39A4F;
       --danger: #C46B67;
     }
@@ -26,6 +26,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
+      transition: background-color 0.2s, color 0.2s;
     }
     .app { display: flex; min-height: 100vh; }
     .sidebar {
@@ -44,23 +45,26 @@
     .brand-title { font-family: Georgia, serif; font-size: 20px; font-weight: 600; }
     .nav-btn {
       display: flex; align-items: center; gap: 10px; width: 100%; border: 0;
-      background: transparent; color: #58636C; padding: 9px 12px; border-radius: 10px;
+      background: transparent; color: var(--muted); padding: 9px 12px; border-radius: 10px;
       font-size: 13.5px; font-weight: 500; cursor: pointer; text-align: left;
     }
-    .nav-btn:hover { background: var(--bg); color: var(--text); }
-    .nav-btn.active { background: var(--teal-soft); color: var(--teal); font-weight: 600; }
+    .nav-btn:hover { background: var(--teal-soft); color: var(--text); }
+    .nav-btn.active { background: var(--teal); color: #fff; font-weight: 600; }
     .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .topbar {
-      background: rgba(255,255,255,0.92); border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,0.95); border-bottom: 1px solid var(--border);
       padding: 12px 24px; display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; position: sticky; top: 0; z-index: 10;
+      gap: 12px; position: sticky; top: 0; z-index: 10; flex-wrap: wrap;
     }
     .pill {
       display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
       border-radius: 999px; font-size: 11px; font-weight: 600;
       background: var(--teal-soft); color: var(--teal);
     }
-    .content { padding: 24px; max-width: 1200px; width: 100%; margin: 0 auto; }
+    .swatches { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+    .swatch { width: 14px; height: 14px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.15); cursor: pointer; }
+    .swatch.active { outline: 2px solid var(--text); outline-offset: 2px; }
+    .content { padding: 24px; max-width: 1220px; width: 100%; margin: 0 auto; }
     h1 { font-family: Georgia, serif; font-size: 28px; margin: 0 0 4px; font-weight: 400; }
     .sub { color: var(--muted); font-size: 13.5px; margin: 0 0 20px; }
     .grid { display: grid; gap: 16px; }
@@ -69,13 +73,14 @@
     .grid-4 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 18px; box-shadow: 0 1px 2px rgba(32,43,53,0.03);
+      padding: 18px; box-shadow: 0 2px 6px rgba(17,24,39,0.04);
     }
-    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .kpi-card { border-left: 4px solid var(--teal); }
+    .kpi-label { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
     .kpi-val { font-size: 22px; font-weight: 700; margin-top: 6px; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      height: 38px; padding: 0 14px; border-radius: 10px; font-size: 13px;
+      height: 36px; padding: 0 14px; border-radius: 10px; font-size: 13px;
       font-weight: 600; cursor: pointer; border: 1px solid transparent;
     }
     .btn-primary { background: var(--teal); color: #fff; }
@@ -83,7 +88,7 @@
     .btn-secondary { background: var(--teal-soft); color: var(--teal); }
     .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-sm { height: 32px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+    .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
     input, select, textarea {
       width: 100%; height: 38px; border-radius: 10px; border: 1px solid var(--border);
       padding: 0 12px; font-size: 13.5px; color: var(--text); background: #fff;
@@ -91,7 +96,7 @@
     textarea { height: 80px; padding: 10px 12px; resize: vertical; }
     label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .progress { height: 8px; border-radius: 999px; background: #EEF1EF; overflow: hidden; }
+    .progress { height: 8px; border-radius: 999px; background: #E5E9E7; overflow: hidden; }
     .progress > div { height: 100%; background: var(--teal); border-radius: 999px; }
     .badge {
       display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px;
@@ -100,7 +105,6 @@
     .badge-teal { background: var(--teal-soft); color: var(--teal); }
     .badge-warn { background: #FBF4E7; color: #B07A2D; }
     .badge-ok { background: #E7F3EE; color: var(--success); }
-    .badge-bad { background: #FAECEB; color: var(--danger); }
     .tabs { display: flex; gap: 6px; overflow-x: auto; border-bottom: 1px solid var(--border); margin-bottom: 16px; padding-bottom: 4px; }
     .tab {
       border: 0; background: transparent; padding: 8px 12px; font-size: 13px;
@@ -110,8 +114,17 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th { text-align: left; font-size: 11px; text-transform: uppercase; color: var(--muted); padding: 8px; border-bottom: 1px solid var(--border); }
     td { padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    .trip-cover {
+      position: relative; height: 170px; border-radius: 14px; overflow: hidden;
+      background: linear-gradient(135deg, var(--teal), var(--teal-hover)); margin-bottom: 12px;
+    }
+    .trip-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .trip-cover-overlay {
+      position: absolute; inset: 0; padding: 14px; display: flex; flex-direction: column;
+      justify-content: space-between; background: linear-gradient(to top, rgba(0,0,0,0.75), rgba(0,0,0,0.15)); color: #fff;
+    }
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(32,43,53,0.4); display: flex;
+      position: fixed; inset: 0; background: rgba(17,24,39,0.5); display: flex;
       align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
     .modal {
@@ -139,17 +152,24 @@
     </div>
     <button class="nav-btn active" onclick="go('dashboard')">Overview</button>
     <button class="nav-btn" onclick="go('trips')">My Trips</button>
+    <button class="nav-btn" onclick="go('calendar')">Calendar</button>
     <button class="nav-btn" onclick="go('budgets')">Budget &amp; Expenses</button>
     <button class="nav-btn" onclick="go('bookings')">Bookings</button>
     <button class="nav-btn" onclick="go('packing')">Packing &amp; Where's My Item</button>
     <button class="nav-btn" onclick="go('goals')">Travel Goals</button>
+    <button class="nav-btn" onclick="go('reports')">Reports &amp; Insights</button>
     <button class="nav-btn" onclick="go('currency')">Currency Converter</button>
     <button class="nav-btn" onclick="go('settings')">Backup, Restore &amp; Settings</button>
   </aside>
   <div class="main">
     <header class="topbar">
-      <div class="pill">Offline HTML Edition • Local Browser Storage</div>
       <div class="row">
+        <div class="pill">Offline HTML Edition • Local Browser Storage</div>
+        <div class="swatches" id="swatch-bar"></div>
+      </div>
+      <div class="row">
+        <button class="btn btn-outline btn-sm" onclick="openTour(0)">Tour</button>
+        <button class="btn btn-outline btn-sm" onclick="loadDemoTrip()">Load Demo Data</button>
         <button class="btn btn-outline btn-sm" onclick="exportBackup()">Backup JSON</button>
         <button class="btn btn-primary btn-sm" onclick="openNewTripModal()">+ Plan a Trip</button>
       </div>
@@ -162,12 +182,32 @@
 
 <script>
 const STORAGE_KEY = "trip_planner_local_store_v1";
+const THEME_KEY = "trip_planner_theme_v1";
 const USER_ID = "local-user";
 
-function uid() {
-  return (crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+const THEMES = [
+  { id: "indigo-horizon", name: "Indigo Horizon", bg: "#F4F5FA", text: "#18182B", muted: "#5E6278", teal: "#5E4BDB", hover: "#4A38C2", soft: "#ECEAFD", border: "#E2E4F0" },
+  { id: "coastal-teal", name: "Coastal Teal", bg: "#EEF2F1", text: "#111827", muted: "#4B5563", teal: "#1D5E61", hover: "#15474A", soft: "#DCECEB", border: "#D1DBD9" },
+  { id: "sunset-amalfi", name: "Sunset Amalfi", bg: "#F8F1EC", text: "#1F1614", muted: "#574843", teal: "#B8472D", hover: "#963721", soft: "#F9E2DA", border: "#E3D3CB" },
+  { id: "nordic-midnight", name: "Nordic Fjord", bg: "#EDF1F7", text: "#111827", muted: "#475569", teal: "#244073", hover: "#1A3059", soft: "#DCE6F5", border: "#CBD5E1" },
+  { id: "botanical-sage", name: "Botanical Sage", bg: "#EDF2EC", text: "#132017", muted: "#435749", teal: "#225B42", hover: "#184431", soft: "#D9ECE1", border: "#CBD8CE" },
+  { id: "royal-lavender", name: "Evening Plum", bg: "#F2EDF6", text: "#1C1324", muted: "#52465C", teal: "#58356E", hover: "#432654", soft: "#E7DCF0", border: "#D8CCE2" },
+  { id: "espresso-sand", name: "Espresso & Sand", bg: "#F4EFE9", text: "#1F1712", muted: "#594C43", teal: "#6B4228", hover: "#52311D", soft: "#ECE0D4", border: "#DDD0C4" }
+];
+
+function applyTheme(id) {
+  const t = THEMES.find(x => x.id === id) || THEMES[0];
+  const r = document.documentElement.style;
+  r.setProperty("--bg", t.bg); r.setProperty("--text", t.text); r.setProperty("--muted", t.muted);
+  r.setProperty("--teal", t.teal); r.setProperty("--teal-hover", t.hover); r.setProperty("--teal-soft", t.soft); r.setProperty("--border", t.border);
+  localStorage.setItem(THEME_KEY, t.id);
+  const bar = document.getElementById("swatch-bar");
+  if (bar) {
+    bar.innerHTML = THEMES.map(x => `<span class="swatch ${x.id === t.id ? "active" : ""}" style="background:${x.teal}" title="${x.name}" onclick="applyTheme('${x.id}')"></span>`).join("");
+  }
 }
 
+function uid() { return (crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2, 8); }
 function defaultStore() {
   const now = new Date().toISOString();
   return {
@@ -179,7 +219,6 @@ function defaultStore() {
     documents: [], notifications: [], activityLogs: []
   };
 }
-
 function loadStore() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -187,7 +226,6 @@ function loadStore() {
     return Object.assign(defaultStore(), JSON.parse(raw));
   } catch { return defaultStore(); }
 }
-
 function saveStore(s) { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }
 function round(n) { return Math.round(((Number(n) || 0) + Number.EPSILON) * 100) / 100; }
 function fmt(amt, curr) {
@@ -195,11 +233,7 @@ function fmt(amt, curr) {
   catch { return (curr || "USD") + " " + round(amt).toFixed(2); }
 }
 function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-function toast(msg) {
-  const r = document.getElementById("toast-root");
-  r.innerHTML = `<div class="toast">${esc(msg)}</div>`;
-  setTimeout(() => { r.innerHTML = ""; }, 2800);
-}
+function toast(msg) { const r = document.getElementById("toast-root"); r.innerHTML = `<div class="toast">${esc(msg)}</div>`; setTimeout(() => { r.innerHTML = ""; }, 2800); }
 
 let state = { page: "dashboard", tripId: null, tripTab: "overview", packQ: "" };
 
@@ -207,8 +241,8 @@ function go(page, tripId = null, tripTab = "overview") {
   state.page = page;
   if (tripId !== null) state.tripId = tripId;
   if (tripTab) state.tripTab = tripTab;
+  const map = ["dashboard","trips","calendar","budgets","bookings","packing","goals","reports","currency","settings"];
   document.querySelectorAll(".nav-btn").forEach((b, i) => {
-    const map = ["dashboard","trips","budgets","bookings","packing","goals","currency","settings"];
     b.classList.toggle("active", map[i] === (page === "tripDetail" ? "trips" : page));
   });
   render();
@@ -220,10 +254,12 @@ function render() {
   if (state.page === "dashboard") c.innerHTML = renderDashboard(store);
   else if (state.page === "trips") c.innerHTML = renderTrips(store);
   else if (state.page === "tripDetail") c.innerHTML = renderTripDetail(store);
+  else if (state.page === "calendar") c.innerHTML = renderCalendar(store);
   else if (state.page === "budgets") c.innerHTML = renderBudgets(store);
   else if (state.page === "bookings") c.innerHTML = renderBookings(store);
   else if (state.page === "packing") c.innerHTML = renderPacking(store);
   else if (state.page === "goals") c.innerHTML = renderGoals(store);
+  else if (state.page === "reports") c.innerHTML = renderReports(store);
   else if (state.page === "currency") c.innerHTML = renderCurrency(store);
   else if (state.page === "settings") c.innerHTML = renderSettings(store);
 }
@@ -231,7 +267,6 @@ function render() {
 function renderDashboard(store) {
   const curr = store.profile.default_currency || "USD";
   const activeTrips = store.trips.filter(t => !t.archived_at);
-  const upcoming = activeTrips.filter(t => t.status === "upcoming" || t.status === "planning");
   const validExp = store.expenses.filter(e => !e.is_deleted && e.payment_status !== "cancelled" && e.payment_status !== "refunded");
   const totalSpent = round(validExp.reduce((s, e) => s + Number(e.base_amount || 0), 0));
   const now = new Date();
@@ -241,24 +276,49 @@ function renderDashboard(store) {
   const mRem = round(mBudget - mSpent);
 
   return `
-    <h1>Good day, ${esc((store.profile.full_name || "Traveller").split(" ")[0])}</h1>
-    <p class="sub">Your travel plans, budgets, and adventures — stored locally offline.</p>
+    <div class="card row" style="margin-bottom:18px;">
+      <div>
+        <h1>Good day, ${esc((store.profile.full_name || "Traveller").split(" ")[0])}</h1>
+        <p class="sub" style="margin:0;">Your offline travel command center — <button style="border:0;background:none;color:var(--teal);font-weight:600;cursor:pointer;padding:0;" onclick="openTour(0)">Take a two-minute tour →</button></p>
+      </div>
+      <div class="row">
+        <button class="btn btn-secondary btn-sm" onclick="loadDemoTrip()">Load Demo Data</button>
+        <button class="btn btn-primary btn-sm" onclick="openNewTripModal()">+ Plan a Trip</button>
+      </div>
+    </div>
     <div class="grid grid-4" style="margin-bottom:18px;">
-      <div class="card"><div class="kpi-label">Total Trips</div><div class="kpi-val">${activeTrips.length}</div></div>
-      <div class="card"><div class="kpi-label">Upcoming Trips</div><div class="kpi-val" style="color:var(--teal)">${upcoming.length}</div></div>
-      <div class="card"><div class="kpi-label">Total Travel Spending</div><div class="kpi-val">${fmt(totalSpent, curr)}</div></div>
-      <div class="card"><div class="kpi-label">Monthly Budget Remaining</div><div class="kpi-val" style="color:${mRem < 0 ? "var(--danger)" : "var(--success)"}">${fmt(mRem, curr)}</div></div>
+      <div class="card kpi-card"><div class="kpi-label">Total Trips</div><div class="kpi-val">${activeTrips.length}</div></div>
+      <div class="card kpi-card"><div class="kpi-label">Total Travel Spending</div><div class="kpi-val">${fmt(totalSpent, curr)}</div></div>
+      <div class="card kpi-card"><div class="kpi-label">Monthly Budget</div><div class="kpi-val">${fmt(mBudget, curr)}</div></div>
+      <div class="card kpi-card"><div class="kpi-label">Monthly Remaining</div><div class="kpi-val" style="color:${mRem < 0 ? "var(--danger)" : "var(--success)"}">${fmt(mRem, curr)}</div></div>
     </div>
     ${activeTrips.length === 0 ? `
       <div class="card" style="text-align:center;padding:36px;">
         <h3 style="margin:0 0 8px;">No trips planned yet</h3>
-        <p class="sub">Create your first trip or load a clearly labelled sample demo trip.</p>
+        <p class="sub">Create your first trip or load sample demo data to explore all charts and tools.</p>
         <div class="row" style="justify-content:center;">
           <button class="btn btn-primary" onclick="openNewTripModal()">+ Plan a Trip</button>
           <button class="btn btn-secondary" onclick="loadDemoTrip()">Load Sample Demo Trip</button>
         </div>
       </div>
     ` : `
+      <div class="grid grid-3" style="margin-bottom:18px;">
+        ${activeTrips.slice(0,3).map(t => {
+          const spent = round(validExp.filter(e => e.trip_id === t.id).reduce((s,e) => s + Number(e.base_amount||0), 0));
+          return `
+            <div class="card" style="padding:12px;">
+              <div class="trip-cover">
+                ${t.cover_image_url ? `<img src="${esc(t.cover_image_url)}" alt="${esc(t.name)}" referrerpolicy="no-referrer" onerror="this.style.display='none'" />` : ""}
+                <div class="trip-cover-overlay">
+                  <div class="row"><span class="badge" style="background:rgba(255,255,255,0.25);color:#fff;">${esc(t.status)}</span></div>
+                  <div><strong>${esc(t.name)}</strong><div style="font-size:12px;opacity:0.9;">${esc(t.main_destination)} • ${fmt(spent, t.currency)} / ${fmt(t.estimated_budget, t.currency)}</div></div>
+                </div>
+              </div>
+              <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="go('tripDetail','${t.id}')">Open Trip Workspace →</button>
+            </div>
+          `;
+        }).join("")}
+      </div>
       <div class="grid grid-2">
         <div class="card">
           <div class="row"><strong>Monthly Travel Budget (${mKey})</strong><button class="btn btn-outline btn-sm" onclick="go('budgets')">Manage</button></div>
@@ -266,14 +326,9 @@ function renderDashboard(store) {
           <div class="progress"><div style="width:${mBudget > 0 ? Math.min(100, (mSpent/mBudget)*100) : 0}%"></div></div>
         </div>
         <div class="card">
-          <div class="row"><strong>Recent Trips</strong><button class="btn btn-outline btn-sm" onclick="go('trips')">View All</button></div>
-          <div style="margin-top:10px;display:grid;gap:8px;">
-            ${activeTrips.slice(0,3).map(t => `
-              <div class="row" style="padding:8px 10px;border:1px solid var(--border);border-radius:10px;">
-                <div><strong>${esc(t.name)}</strong><div style="font-size:12px;color:var(--muted)">${esc(t.main_destination)} • ${t.start_date}</div></div>
-                <button class="btn btn-secondary btn-sm" onclick="go('tripDetail','${t.id}')">Open</button>
-              </div>
-            `).join("")}
+          <div class="row"><strong>Recent Bookings (${store.bookings.length})</strong><button class="btn btn-outline btn-sm" onclick="go('bookings')">View All</button></div>
+          <div style="margin-top:10px;display:grid;gap:6px;">
+            ${store.bookings.slice(0,3).map(b => `<div class="row" style="font-size:12.5px;"><span>${esc(b.title)}</span><strong>${fmt(b.total_price, b.currency)}</strong></div>`).join("") || '<span style="font-size:12px;color:var(--muted)">No bookings yet.</span>'}
           </div>
         </div>
       </div>
@@ -284,8 +339,8 @@ function renderDashboard(store) {
 function renderTrips(store) {
   const activeTrips = store.trips.filter(t => !t.archived_at);
   return `
-    <div class="row" style="margin-bottom:16px;">
-      <div><h1>My Trips</h1><p class="sub">Plan unlimited trips offline with full budgets, bookings, and packing.</p></div>
+    <div class="card row" style="margin-bottom:16px;">
+      <div><h1>My Trips</h1><p class="sub" style="margin:0;">Plan unlimited trips offline with cover photos, budgets, bookings, and packing.</p></div>
       <button class="btn btn-primary" onclick="openNewTripModal()">+ Plan a Trip</button>
     </div>
     ${activeTrips.length === 0 ? `<div class="card"><p class="sub" style="margin:0;">No trips yet. Click "+ Plan a Trip" to get started.</p></div>` : `
@@ -294,6 +349,7 @@ function renderTrips(store) {
           const spent = round(store.expenses.filter(e => e.trip_id === t.id && !e.is_deleted && e.payment_status !== "cancelled").reduce((s,e) => s + Number(e.base_amount||0), 0));
           return `
             <div class="card">
+              ${t.cover_image_url ? `<div class="trip-cover" style="height:130px;"><img src="${esc(t.cover_image_url)}" alt="${esc(t.name)}" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'" /></div>` : ""}
               <div class="row"><span class="badge badge-teal">${esc(t.status)}</span>${t.is_demo ? '<span class="badge badge-warn">Demo</span>' : ''}</div>
               <h3 style="margin:10px 0 4px;">${esc(t.name)}</h3>
               <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">${esc(t.main_destination)} • ${t.start_date} → ${t.end_date}</div>
@@ -330,86 +386,56 @@ function renderTripDetail(store) {
   if (state.tripTab === "overview") {
     body = `
       <div class="grid grid-4">
-        <div class="card"><div class="kpi-label">Target Budget</div><div class="kpi-val">${fmt(trip.estimated_budget, trip.currency)}</div></div>
-        <div class="card"><div class="kpi-label">Actual Spent</div><div class="kpi-val" style="color:var(--teal)">${fmt(totalSpent, trip.currency)}</div></div>
-        <div class="card"><div class="kpi-label">Remaining</div><div class="kpi-val">${fmt(trip.estimated_budget - totalSpent, trip.currency)}</div></div>
-        <div class="card"><div class="kpi-label">Avg / Traveller</div><div class="kpi-val">${fmt(totalSpent / (members.length || trip.traveller_count || 1), trip.currency)}</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Target Budget</div><div class="kpi-val">${fmt(trip.estimated_budget, trip.currency)}</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Actual Spent</div><div class="kpi-val" style="color:var(--teal)">${fmt(totalSpent, trip.currency)}</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Remaining</div><div class="kpi-val">${fmt(trip.estimated_budget - totalSpent, trip.currency)}</div></div>
+        <div class="card kpi-card"><div class="kpi-label">Avg / Traveller</div><div class="kpi-val">${fmt(totalSpent / (members.length || trip.traveller_count || 1), trip.currency)}</div></div>
       </div>
     `;
   } else if (state.tripTab === "destinations") {
-    body = `
-      <div class="row" style="margin-bottom:12px;"><strong>Destinations</strong><button class="btn btn-primary btn-sm" onclick="addDestModal('${trip.id}')">+ Add Destination</button></div>
-      <div style="display:grid;gap:8px;">
-        ${dests.map((d, i) => `<div class="card row"><div><strong>${i+1}. ${esc(d.city ? d.city + ", " : "")}${esc(d.country)}</strong><div style="font-size:12px;color:var(--muted)">${d.arrival_date || "?"} → ${d.departure_date || "?"}</div></div><button class="btn btn-outline btn-sm" onclick="delItem('destinations','${d.id}')">Remove</button></div>`).join("") || '<div class="card">No destinations yet.</div>'}
-      </div>
-    `;
+    body = `<div class="row" style="margin-bottom:12px;"><strong>Destinations</strong><button class="btn btn-primary btn-sm" onclick="addDestModal('${trip.id}')">+ Add Destination</button></div><div style="display:grid;gap:8px;">${dests.map((d, i) => `<div class="card row"><div><strong>${i+1}. ${esc(d.city ? d.city + ", " : "")}${esc(d.country)}</strong><div style="font-size:12px;color:var(--muted)">${d.arrival_date || "?"} → ${d.departure_date || "?"}</div></div><button class="btn btn-outline btn-sm" onclick="delItem('destinations','${d.id}')">Remove</button></div>`).join("") || '<div class="card">No destinations yet.</div>'}</div>`;
   } else if (state.tripTab === "travellers") {
-    body = `
-      <div class="row" style="margin-bottom:12px;"><strong>Trip Travellers</strong><button class="btn btn-primary btn-sm" onclick="addTravellerModal('${trip.id}')">+ Add Traveller</button></div>
-      <div class="grid grid-3">
-        ${members.map(m => `<div class="card row"><div><strong>${esc(m.t.name)}</strong><div style="font-size:12px;color:var(--muted)">${esc(m.t.relationship || "Traveller")}</div></div><button class="btn btn-outline btn-sm" onclick="delItem('tripMembers','${m.id}')">Remove</button></div>`).join("") || '<div class="card">No travellers assigned yet.</div>'}
-      </div>
-    `;
+    body = `<div class="row" style="margin-bottom:12px;"><strong>Trip Travellers</strong><button class="btn btn-primary btn-sm" onclick="addTravellerModal('${trip.id}')">+ Add Traveller</button></div><div class="grid grid-3">${members.map(m => `<div class="card row"><div><strong>${esc(m.t.name)}</strong><div style="font-size:12px;color:var(--muted)">${esc(m.t.relationship || "Traveller")}</div></div><button class="btn btn-outline btn-sm" onclick="delItem('tripMembers','${m.id}')">Remove</button></div>`).join("") || '<div class="card">No travellers assigned yet.</div>'}</div>`;
   } else if (state.tripTab === "expenses") {
-    body = `
-      <div class="row" style="margin-bottom:12px;"><strong>Trip Expenses (${fmt(totalSpent, trip.currency)})</strong><button class="btn btn-primary btn-sm" onclick="addExpenseModal('${trip.id}')">+ Add Expense</button></div>
-      <div class="card"><table><thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Status</th><th>Amount</th><th></th></tr></thead><tbody>
-        ${exps.map(e => `<tr><td>${e.expense_date}</td><td><strong>${esc(e.title)}</strong></td><td>${esc(e.category_name)}</td><td><span class="badge">${esc(e.payment_status)}</span></td><td>${fmt(e.base_amount, e.base_currency)}</td><td><button class="btn btn-outline btn-sm" onclick="softDelExpense('${e.id}')">Delete</button></td></tr>`).join("") || '<tr><td colspan="6">No expenses yet.</td></tr>'}
-      </tbody></table></div>
-    `;
+    body = `<div class="row" style="margin-bottom:12px;"><strong>Trip Expenses (${fmt(totalSpent, trip.currency)})</strong><button class="btn btn-primary btn-sm" onclick="addExpenseModal('${trip.id}')">+ Add Expense</button></div><div class="card"><table><thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Status</th><th>Amount</th><th></th></tr></thead><tbody>${exps.map(e => `<tr><td>${e.expense_date}</td><td><strong>${esc(e.title)}</strong></td><td>${esc(e.category_name)}</td><td><span class="badge">${esc(e.payment_status)}</span></td><td>${fmt(e.base_amount, e.base_currency)}</td><td><button class="btn btn-outline btn-sm" onclick="softDelExpense('${e.id}')">Delete</button></td></tr>`).join("") || '<tr><td colspan="6">No expenses yet.</td></tr>'}</tbody></table></div>`;
   } else if (state.tripTab === "settlements") {
     const expIds = new Set(exps.map(e => e.id));
     const shares = store.expenseShares.filter(s => expIds.has(s.expense_id) && s.is_included);
     const rows = members.map(m => {
       const paid = round(exps.filter(e => e.paid_by_traveller_id === m.t.id).reduce((s,e) => s + Number(e.base_amount||0), 0));
       const share = round(shares.filter(s => s.traveller_id === m.t.id).reduce((s,x) => s + Number(x.share_amount||0), 0));
-      const net = round(paid - share);
-      return { name: m.t.name, paid, share, net };
+      return { name: m.t.name, paid, share, net: round(paid - share) };
     });
-    body = `
-      <div class="card"><strong>Group Expense Settlement Summary</strong>
-        <table style="margin-top:10px;"><thead><tr><th>Traveller</th><th>Paid</th><th>Share</th><th>Net Balance</th></tr></thead><tbody>
-          ${rows.map(r => `<tr><td><strong>${esc(r.name)}</strong></td><td>${fmt(r.paid, trip.currency)}</td><td>${fmt(r.share, trip.currency)}</td><td style="font-weight:700;color:${r.net >= 0 ? "var(--success)" : "var(--danger)"}">${r.net >= 0 ? "+" : ""}${fmt(r.net, trip.currency)}</td></tr>`).join("") || '<tr><td colspan="4">Add travellers to calculate group settlements.</td></tr>'}
-        </tbody></table>
-      </div>
-    `;
+    body = `<div class="card"><strong>Group Expense Settlement Summary</strong><table style="margin-top:10px;"><thead><tr><th>Traveller</th><th>Paid</th><th>Share</th><th>Net Balance</th></tr></thead><tbody>${rows.map(r => `<tr><td><strong>${esc(r.name)}</strong></td><td>${fmt(r.paid, trip.currency)}</td><td>${fmt(r.share, trip.currency)}</td><td style="font-weight:700;color:${r.net >= 0 ? "var(--success)" : "var(--danger)"}">${r.net >= 0 ? "+" : ""}${fmt(r.net, trip.currency)}</td></tr>`).join("") || '<tr><td colspan="4">Add travellers to calculate group settlements.</td></tr>'}</tbody></table></div>`;
   } else if (state.tripTab === "bookings") {
-    body = `
-      <div class="row" style="margin-bottom:12px;"><strong>Bookings</strong><button class="btn btn-primary btn-sm" onclick="addBookingModal('${trip.id}')">+ Add Booking</button></div>
-      <div style="display:grid;gap:8px;">
-        ${bookings.map(b => `<div class="card row"><div><strong>${esc(b.title)}</strong><div style="font-size:12px;color:var(--muted)">${esc(b.category)} • ${esc(b.status)} • Ref: ${esc(b.reference_code || "—")}</div></div><div class="row"><strong>${fmt(b.total_price, b.currency)}</strong><button class="btn btn-outline btn-sm" onclick="delItem('bookings','${b.id}')">Delete</button></div></div>`).join("") || '<div class="card">No bookings yet.</div>'}
-      </div>
-    `;
+    body = `<div class="row" style="margin-bottom:12px;"><strong>Bookings</strong><button class="btn btn-primary btn-sm" onclick="addBookingModal('${trip.id}')">+ Add Booking</button></div><div style="display:grid;gap:8px;">${bookings.map(b => `<div class="card row"><div><strong>${esc(b.title)}</strong><div style="font-size:12px;color:var(--muted)">${esc(b.category)} • ${esc(b.status)} • Ref: ${esc(b.reference_code || "—")}</div></div><div class="row"><strong>${fmt(b.total_price, b.currency)}</strong><button class="btn btn-outline btn-sm" onclick="delItem('bookings','${b.id}')">Delete</button></div></div>`).join("") || '<div class="card">No bookings yet.</div>'}</div>`;
   } else if (state.tripTab === "itinerary") {
-    body = `
-      <div class="row" style="margin-bottom:12px;"><strong>Daily Itinerary</strong><button class="btn btn-primary btn-sm" onclick="addItinModal('${trip.id}','${trip.start_date}')">+ Add Activity</button></div>
-      <div style="display:grid;gap:8px;">
-        ${itins.sort((a,b) => a.activity_date.localeCompare(b.activity_date)).map(i => `<div class="card row"><div><strong>${esc(i.title)}</strong><div style="font-size:12px;color:var(--muted)">${i.activity_date} ${i.start_time || ""} • ${esc(i.category)}</div></div><button class="btn btn-outline btn-sm" onclick="delItem('itineraries','${i.id}')">Delete</button></div>`).join("") || '<div class="card">No activities yet.</div>'}
-      </div>
-    `;
+    body = `<div class="row" style="margin-bottom:12px;"><strong>Daily Itinerary</strong><button class="btn btn-primary btn-sm" onclick="addItinModal('${trip.id}','${trip.start_date}')">+ Add Activity</button></div><div style="display:grid;gap:8px;">${itins.sort((a,b) => a.activity_date.localeCompare(b.activity_date)).map(i => `<div class="card row"><div><strong>${esc(i.title)}</strong><div style="font-size:12px;color:var(--muted)">${i.activity_date} ${i.start_time || ""} • ${esc(i.category)}</div></div><button class="btn btn-outline btn-sm" onclick="delItem('itineraries','${i.id}')">Delete</button></div>`).join("") || '<div class="card">No activities yet.</div>'}</div>`;
   } else if (state.tripTab === "packing") {
-    body = `
-      <div class="row" style="margin-bottom:12px;"><strong>Packing List</strong><button class="btn btn-primary btn-sm" onclick="addPackModal('${trip.id}')">+ Add Item</button></div>
-      <div style="display:grid;gap:8px;">
-        ${packs.map(p => `<div class="card row"><label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:13.5px;color:var(--text);margin:0;cursor:pointer;"><input type="checkbox" style="width:16px;height:16px;" ${p.is_packed ? "checked" : ""} onchange="togglePack('${p.id}')"/> ${esc(p.item_name)} × ${p.quantity} <span class="badge">${esc(p.category_name)}</span></label><button class="btn btn-outline btn-sm" onclick="delItem('packingItems','${p.id}')">Remove</button></div>`).join("") || '<div class="card">No packing items yet.</div>'}
-      </div>
-    `;
+    body = `<div class="row" style="margin-bottom:12px;"><strong>Packing List</strong><button class="btn btn-primary btn-sm" onclick="addPackModal('${trip.id}')">+ Add Item</button></div><div style="display:grid;gap:8px;">${packs.map(p => `<div class="card row"><label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:13.5px;color:var(--text);margin:0;cursor:pointer;"><input type="checkbox" style="width:16px;height:16px;" ${p.is_packed ? "checked" : ""} onchange="togglePack('${p.id}')"/> ${esc(p.item_name)} × ${p.quantity} <span class="badge">${esc(p.category_name)}</span></label><button class="btn btn-outline btn-sm" onclick="delItem('packingItems','${p.id}')">Remove</button></div>`).join("") || '<div class="card">No packing items yet.</div>'}</div>`;
   } else {
-    body = `
-      <div class="row" style="margin-bottom:12px;"><strong>Preparation Checklist</strong><button class="btn btn-primary btn-sm" onclick="addTaskModal('${trip.id}')">+ Add Task</button></div>
-      <div style="display:grid;gap:8px;">
-        ${tasks.map(t => `<div class="card row"><label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:13.5px;color:var(--text);margin:0;cursor:pointer;"><input type="checkbox" style="width:16px;height:16px;" ${t.is_completed ? "checked" : ""} onchange="toggleTask('${t.id}')"/> ${esc(t.title)} <span class="badge">${esc(t.category)}</span></label><button class="btn btn-outline btn-sm" onclick="delItem('checklistTasks','${t.id}')">Remove</button></div>`).join("") || '<div class="card">No checklist tasks yet.</div>'}
-      </div>
-    `;
+    body = `<div class="row" style="margin-bottom:12px;"><strong>Preparation Checklist</strong><button class="btn btn-primary btn-sm" onclick="addTaskModal('${trip.id}')">+ Add Task</button></div><div style="display:grid;gap:8px;">${tasks.map(t => `<div class="card row"><label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:13.5px;color:var(--text);margin:0;cursor:pointer;"><input type="checkbox" style="width:16px;height:16px;" ${t.is_completed ? "checked" : ""} onchange="toggleTask('${t.id}')"/> ${esc(t.title)} <span class="badge">${esc(t.category)}</span></label><button class="btn btn-outline btn-sm" onclick="delItem('checklistTasks','${t.id}')">Remove</button></div>`).join("") || '<div class="card">No checklist tasks yet.</div>'}</div>`;
   }
 
   return `
-    <div class="row" style="margin-bottom:14px;">
-      <div><button class="btn btn-outline btn-sm" onclick="go('trips')" style="margin-bottom:8px;">← All Trips</button><h1>${esc(trip.name)}</h1><p class="sub">${esc(trip.main_destination)} • ${trip.start_date} → ${trip.end_date}</p></div>
+    <div class="card row" style="margin-bottom:14px;">
+      <div><button class="btn btn-outline btn-sm" onclick="go('trips')" style="margin-bottom:8px;">← All Trips</button><h1>${esc(trip.name)}</h1><p class="sub" style="margin:0;">${esc(trip.main_destination)} • ${trip.start_date} → ${trip.end_date}</p></div>
       <button class="btn btn-danger btn-sm" onclick="deleteTrip('${trip.id}')">Delete Trip</button>
     </div>
     <div class="tabs">${tabs.map(([id, lbl]) => `<button class="tab ${state.tripTab === id ? "active" : ""}" onclick="go('tripDetail','${trip.id}','${id}')">${lbl}</button>`).join("")}</div>
     ${body}
+  `;
+}
+
+function renderCalendar(store) {
+  const events = [];
+  store.trips.filter(t => !t.archived_at).forEach(t => events.push({ date: t.start_date, title: `Trip: ${t.name}`, type: "Trip", tripId: t.id }));
+  store.bookings.forEach(b => { if (b.start_datetime) events.push({ date: b.start_datetime.slice(0,10), title: b.title, type: "Booking", tripId: b.trip_id }); });
+  store.itineraries.forEach(i => events.push({ date: i.activity_date, title: i.title, type: "Activity", tripId: i.trip_id }));
+  events.sort((a,b) => a.date.localeCompare(b.date));
+  return `
+    <div class="card" style="margin-bottom:16px;"><h1>Travel Calendar</h1><p class="sub" style="margin:0;">Upcoming trips, bookings, and itinerary activities in chronological order.</p></div>
+    <div class="card">${events.length ? `<table><thead><tr><th>Date</th><th>Event</th><th>Type</th><th></th></tr></thead><tbody>${events.map(ev => `<tr><td>${ev.date}</td><td><strong>${esc(ev.title)}</strong></td><td><span class="badge badge-teal">${ev.type}</span></td><td><button class="btn btn-outline btn-sm" onclick="go('tripDetail','${ev.tripId}')">Open</button></td></tr>`).join("")}</tbody></table>` : '<p class="sub" style="margin:0;">No scheduled events yet.</p>'}</div>
   `;
 }
 
@@ -420,11 +446,11 @@ function renderBudgets(store) {
   const bRow = store.monthlyBudgets.find(b => b.budget_year === y && b.budget_month === m);
   const exps = store.expenses.filter(e => !e.is_deleted);
   return `
-    <div class="row" style="margin-bottom:16px;">
-      <div><h1>Budget &amp; Expenses</h1><p class="sub">Monthly travel budget &amp; global expense ledger.</p></div>
+    <div class="card row" style="margin-bottom:16px;">
+      <div><h1>Budget &amp; Expenses</h1><p class="sub" style="margin:0;">Monthly travel budget &amp; global expense ledger.</p></div>
       <button class="btn btn-primary" onclick="setMonthlyBudgetModal(${m},${y},${bRow ? bRow.planned_amount : 0})">Set Monthly Budget</button>
     </div>
-    <div class="card" style="margin-bottom:18px;">
+    <div class="card kpi-card" style="margin-bottom:18px;">
       <div class="row"><strong>Current Month (${y}-${String(m).padStart(2,"0")}) Planned Budget</strong><strong>${fmt(bRow ? bRow.planned_amount : 0, curr)}</strong></div>
     </div>
     <div class="card">
@@ -438,7 +464,7 @@ function renderBudgets(store) {
 
 function renderBookings(store) {
   return `
-    <h1>Bookings &amp; Reservations</h1><p class="sub">All flights, hotels, and reservations across your trips.</p>
+    <div class="card" style="margin-bottom:16px;"><h1>Bookings &amp; Reservations</h1><p class="sub" style="margin:0;">All flights, hotels, and reservations across your trips.</p></div>
     <div class="card"><table><thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Price</th></tr></thead><tbody>
       ${store.bookings.map(b => `<tr><td><strong>${esc(b.title)}</strong></td><td>${esc(b.category)}</td><td><span class="badge">${esc(b.status)}</span></td><td>${fmt(b.total_price, b.currency)}</td></tr>`).join("") || '<tr><td colspan="4">No bookings yet. Open a trip to add bookings.</td></tr>'}
     </tbody></table></div>
@@ -449,7 +475,7 @@ function renderPacking(store) {
   const q = state.packQ.toLowerCase();
   const items = store.packingItems.filter(p => !q || p.item_name.toLowerCase().includes(q));
   return `
-    <h1>Packing &amp; Where's My Item?</h1><p class="sub">Search across all trips to locate any packed item instantly.</p>
+    <div class="card" style="margin-bottom:16px;"><h1>Packing &amp; Where's My Item?</h1><p class="sub" style="margin:0;">Search across all trips to locate any packed item instantly.</p></div>
     <div class="card" style="margin-bottom:16px;"><input placeholder="Search e.g. Passport, Charger..." value="${esc(state.packQ)}" oninput="state.packQ=this.value;render();" /></div>
     <div style="display:grid;gap:8px;">
       ${items.map(p => {
@@ -463,8 +489,8 @@ function renderPacking(store) {
 function renderGoals(store) {
   const curr = store.profile.default_currency || "USD";
   return `
-    <div class="row" style="margin-bottom:16px;">
-      <div><h1>Travel Goals &amp; Bucket List</h1><p class="sub">Track dream destinations and savings progress.</p></div>
+    <div class="card row" style="margin-bottom:16px;">
+      <div><h1>Travel Goals &amp; Bucket List</h1><p class="sub" style="margin:0;">Track dream destinations and savings progress.</p></div>
       <button class="btn btn-primary" onclick="addGoalModal()">+ Add Goal</button>
     </div>
     <div class="grid grid-3">
@@ -481,13 +507,40 @@ function renderGoals(store) {
   `;
 }
 
+function renderReports(store) {
+  const curr = store.profile.default_currency || "USD";
+  const validExp = store.expenses.filter(e => !e.is_deleted && e.payment_status !== "cancelled" && e.payment_status !== "refunded");
+  const total = round(validExp.reduce((s,e) => s + Number(e.base_amount||0), 0));
+  const trips = store.trips.filter(t => !t.archived_at);
+  return `
+    <div class="card row" style="margin-bottom:16px;">
+      <div><h1>Reports &amp; Insights</h1><p class="sub" style="margin:0;">Budget vs actual and trip cost analytics.</p></div>
+      <button class="btn btn-outline btn-sm" onclick="exportExpensesCsv()">Export Expenses CSV</button>
+    </div>
+    <div class="grid grid-3" style="margin-bottom:16px;">
+      <div class="card kpi-card"><div class="kpi-label">Total Spending</div><div class="kpi-val">${fmt(total, curr)}</div></div>
+      <div class="card kpi-card"><div class="kpi-label">Active Trips</div><div class="kpi-val">${trips.length}</div></div>
+      <div class="card kpi-card"><div class="kpi-label">Avg Cost / Trip</div><div class="kpi-val">${fmt(trips.length ? total / trips.length : 0, curr)}</div></div>
+    </div>
+    <div class="card"><strong>Budget vs Actual by Trip</strong><table style="margin-top:10px;"><thead><tr><th>Trip</th><th>Budget</th><th>Actual</th></tr></thead><tbody>
+      ${trips.map(t => {
+        const act = round(validExp.filter(e => e.trip_id === t.id).reduce((s,e) => s + Number(e.base_amount||0), 0));
+        return `<tr><td><strong>${esc(t.name)}</strong></td><td>${fmt(t.estimated_budget, curr)}</td><td><strong>${fmt(act, curr)}</strong></td></tr>`;
+      }).join("") || '<tr><td colspan="3">No trips to report yet.</td></tr>'}
+    </tbody></table></div>
+  `;
+}
+
 function renderCurrency() {
   return `
-    <h1>Currency Converter</h1><p class="sub">Offline manual-rate currency conversion.</p>
-    <div class="card" style="max-width:520px;display:grid;gap:12px;">
-      <div><label>Amount</label><input id="cc-amt" type="number" value="100" oninput="calcCC()" /></div>
-      <div><label>Exchange Rate</label><input id="cc-rate" type="number" step="0.0001" value="0.92" oninput="calcCC()" /></div>
+    <div class="card" style="margin-bottom:16px;"><h1>Currency Converter</h1><p class="sub" style="margin:0;">Offline manual-rate conversion with quick reference.</p></div>
+    <div class="card" style="max-width:560px;display:grid;gap:12px;">
+      <div class="grid grid-2">
+        <div><label>Amount</label><input id="cc-amt" type="number" value="100" oninput="calcCC()" /></div>
+        <div><label>Exchange Rate</label><input id="cc-rate" type="number" step="0.0001" value="0.92" oninput="calcCC()" /></div>
+      </div>
       <div class="card" style="background:var(--teal-soft);border:0;"><div class="kpi-label">Converted Value</div><div class="kpi-val" id="cc-res">92.00</div></div>
+      <div class="grid grid-4" id="cc-quick"></div>
     </div>
   `;
 }
@@ -495,13 +548,18 @@ window.calcCC = function() {
   const a = parseFloat(document.getElementById("cc-amt").value) || 0;
   const r = parseFloat(document.getElementById("cc-rate").value) || 0;
   document.getElementById("cc-res").textContent = round(a * r).toFixed(2);
+  const q = document.getElementById("cc-quick");
+  if (q) q.innerHTML = [10,25,50,100].map(v => `<div class="card" style="padding:8px;text-align:center;"><div style="font-size:11px;color:var(--muted)">${v}</div><strong>${round(v*r).toFixed(2)}</strong></div>`).join("");
 };
 
 function renderSettings(store) {
   return `
-    <h1>Backup, Restore &amp; Settings</h1>
-    <p class="sub">Your data is stored locally in this browser and is 100% compatible with the online Trip Planner web app.</p>
+    <div class="card" style="margin-bottom:16px;"><h1>Backup, Restore &amp; Settings</h1><p class="sub" style="margin:0;">Stored locally in your browser and 100% compatible with the online Trip Planner web app.</p></div>
     <div class="grid" style="max-width:760px;">
+      <div class="card">
+        <h3 style="margin:0 0 12px;">Color Combination</h3>
+        <div class="grid grid-3">${THEMES.map(t => `<button class="btn btn-outline" style="justify-content:flex-start;" onclick="applyTheme('${t.id}');toast('Theme: ${t.name}');"><span class="swatch" style="background:${t.teal}"></span> ${t.name}</button>`).join("")}</div>
+      </div>
       <div class="card">
         <h3 style="margin:0 0 12px;">Profile</h3>
         <div class="grid grid-2">
@@ -515,10 +573,7 @@ function renderSettings(store) {
         <p class="sub">Export JSON to move data between your online live app and this offline HTML file.</p>
         <div class="row">
           <button class="btn btn-primary" onclick="exportBackup()">Backup Full Data (JSON)</button>
-          <label class="btn btn-outline" style="margin:0;text-transform:none;font-size:13px;color:var(--text);">
-            Restore from Backup (JSON)
-            <input type="file" accept="application/json" style="display:none;" onchange="restoreBackup(event)" />
-          </label>
+          <label class="btn btn-outline" style="margin:0;text-transform:none;font-size:13px;color:var(--text);">Restore from Backup (JSON)<input type="file" accept="application/json" style="display:none;" onchange="restoreBackup(event)" /></label>
           <button class="btn btn-outline" onclick="exportExpensesCsv()">Download Expenses CSV</button>
         </div>
         <div class="row" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
@@ -530,11 +585,34 @@ function renderSettings(store) {
   `;
 }
 
-// Actions & Modals
+// Modals & Tour
 function closeModal() { document.getElementById("modal-root").innerHTML = ""; }
-function openModal(html) {
-  document.getElementById("modal-root").innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`;
-}
+function openModal(html) { document.getElementById("modal-root").innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`; }
+
+const TOUR_STOPS = [
+  ["Overview Dashboard", "Your travel command center: featured trips, monthly wallet, and spending totals.", "dashboard"],
+  ["My Trips & 12-Tab Workspace", "Plan unlimited trips with destinations, travellers, expenses, bookings, itineraries, and packing.", "trips"],
+  ["Budget & Expenses", "Control your monthly travel budget separately from trip budgets and track every expense.", "budgets"],
+  ["Travel Goals", "Save for dream destinations and track savings progress.", "goals"],
+  ["Travel Calendar", "See trip dates, bookings, and itinerary activities in one chronological view.", "calendar"],
+  ["Backup, Restore & Themes", "Export JSON/CSV backups anytime and switch between 7 color combinations.", "settings"]
+];
+window.openTour = function(idx) {
+  const s = TOUR_STOPS[idx];
+  go(s[2]);
+  openModal(`
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--teal);margin-bottom:4px;">Tour Guide • Stop ${idx+1} of 6</div>
+    <h3 style="margin:0 0 8px;">${s[0]}</h3>
+    <p class="sub" style="margin-bottom:16px;">${s[1]}</p>
+    <div class="row" style="justify-content:space-between;">
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">Skip Tour</button>
+      <div class="row">
+        ${idx > 0 ? `<button class="btn btn-outline btn-sm" onclick="openTour(${idx-1})">Back</button>` : ""}
+        ${idx < 5 ? `<button class="btn btn-primary btn-sm" onclick="openTour(${idx+1})">Next →</button>` : `<button class="btn btn-primary btn-sm" onclick="closeModal();go('dashboard');">Finish</button>`}
+      </div>
+    </div>
+  `);
+};
 
 window.openNewTripModal = function() {
   openModal(`
@@ -547,6 +625,7 @@ window.openNewTripModal = function() {
         <div><label>End Date</label><input id="nt-end" type="date" /></div>
       </div>
       <div><label>Estimated Budget</label><input id="nt-budget" type="number" value="2500" /></div>
+      <div><label>Cover Image URL (Optional)</label><input id="nt-cover" placeholder="https://..." /></div>
       <div class="row" style="justify-content:flex-end;margin-top:8px;">
         <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
         <button class="btn btn-primary" onclick="createTrip()">Create Trip</button>
@@ -561,168 +640,41 @@ window.createTrip = function() {
   const start = document.getElementById("nt-start").value;
   const end = document.getElementById("nt-end").value;
   const budget = parseFloat(document.getElementById("nt-budget").value) || 0;
+  const cover = document.getElementById("nt-cover").value.trim() || null;
   if (!name || !dest || !start || !end || end < start) { toast("Please fill valid trip details and dates"); return; }
-  const s = loadStore();
-  const now = new Date().toISOString();
-  const id = uid();
-  s.trips.unshift({ id, user_id: USER_ID, name, trip_type: "solo", status: "planning", main_destination: dest, start_date: start, end_date: end, traveller_count: 1, currency: s.profile.default_currency || "USD", estimated_budget: budget, is_demo: false, archived_at: null, created_at: now, updated_at: now });
+  const s = loadStore(); const now = new Date().toISOString(); const id = uid();
+  s.trips.unshift({ id, user_id: USER_ID, name, trip_type: "solo", status: "planning", main_destination: dest, start_date: start, end_date: end, traveller_count: 1, currency: s.profile.default_currency || "USD", estimated_budget: budget, cover_image_url: cover, is_demo: false, archived_at: null, created_at: now, updated_at: now });
   saveStore(s); closeModal(); toast("Trip created!"); go("tripDetail", id);
 };
 
-window.deleteTrip = function(id) {
-  if (!confirm("Delete this trip?")) return;
-  const s = loadStore();
-  s.trips = s.trips.filter(t => t.id !== id);
-  saveStore(s); toast("Trip deleted"); go("trips");
-};
-
-window.delItem = function(col, id) {
-  const s = loadStore(); s[col] = s[col].filter(x => x.id !== id); saveStore(s); render();
-};
-
-window.addDestModal = function(tripId) {
-  openModal(`<h3 style="margin:0 0 12px;">Add Destination</h3><div style="display:grid;gap:10px;"><div><label>Country</label><input id="ad-c" /></div><div><label>City</label><input id="ad-city" /></div><div class="row" style="justify-content:flex-end;"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveDest('${tripId}')">Save</button></div></div>`);
-};
-window.saveDest = function(tripId) {
-  const c = document.getElementById("ad-c").value.trim(); if (!c) return;
-  const s = loadStore();
-  s.destinations.push({ id: uid(), trip_id: tripId, user_id: USER_ID, country: c, city: document.getElementById("ad-city").value.trim(), sort_order: s.destinations.length });
-  saveStore(s); closeModal(); render();
-};
-
-window.addTravellerModal = function(tripId) {
-  openModal(`<h3 style="margin:0 0 12px;">Add Traveller</h3><div style="display:grid;gap:10px;"><div><label>Name</label><input id="at-name" /></div><div><label>Relationship</label><input id="at-rel" value="Friend" /></div><div class="row" style="justify-content:flex-end;"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveTrav('${tripId}')">Add</button></div></div>`);
-};
-window.saveTrav = function(tripId) {
-  const name = document.getElementById("at-name").value.trim(); if (!name) return;
-  const s = loadStore(); const tid = uid(); const now = new Date().toISOString();
-  s.travellers.push({ id: tid, user_id: USER_ID, name, relationship: document.getElementById("at-rel").value.trim(), is_self: false, created_at: now, updated_at: now });
-  s.tripMembers.push({ id: uid(), trip_id: tripId, traveller_id: tid, user_id: USER_ID, role: "traveller", created_at: now });
-  saveStore(s); closeModal(); render();
-};
-
-window.addExpenseModal = function(tripId) {
-  openModal(`<h3 style="margin:0 0 12px;">Add Expense</h3><div style="display:grid;gap:10px;"><div><label>Title</label><input id="ae-t" /></div><div><label>Category</label><input id="ae-c" value="Food & Dining" /></div><div><label>Date</label><input id="ae-d" type="date" value="${new Date().toISOString().slice(0,10)}" /></div><div><label>Amount</label><input id="ae-a" type="number" step="0.01" /></div><div class="row" style="justify-content:flex-end;"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveExp('${tripId}')">Save</button></div></div>`);
-};
-window.saveExp = function(tripId) {
-  const title = document.getElementById("ae-t").value.trim();
-  const amt = parseFloat(document.getElementById("ae-a").value) || 0;
-  if (!title || amt <= 0) return;
-  const s = loadStore(); const trip = s.trips.find(t => t.id === tripId);
-  const members = s.tripMembers.filter(m => m.trip_id === tripId);
-  const expId = uid(); const now = new Date().toISOString();
-  s.expenses.unshift({ id: expId, trip_id: tripId, user_id: USER_ID, title, category_name: document.getElementById("ae-c").value.trim() || "Miscellaneous", expense_date: document.getElementById("ae-d").value, original_amount: amt, original_currency: trip.currency, exchange_rate: 1, rate_source: "base", base_amount: amt, base_currency: trip.currency, paid_by_traveller_id: members[0] ? members[0].traveller_id : null, expense_type: "shared", split_method: "equal", payment_status: "paid", is_deleted: false, created_at: now, updated_at: now });
-  if (members.length > 0) {
-    const share = round(amt / members.length);
-    members.forEach(m => s.expenseShares.push({ id: uid(), expense_id: expId, traveller_id: m.traveller_id, share_amount: share, is_included: true }));
-  }
-  saveStore(s); closeModal(); render(); toast("Expense added");
-};
-window.softDelExpense = function(id) {
-  const s = loadStore(); s.expenses = s.expenses.map(e => e.id === id ? { ...e, is_deleted: true } : e); saveStore(s); render();
-};
-
-window.addBookingModal = function(tripId) {
-  openModal(`<h3 style="margin:0 0 12px;">Add Booking</h3><div style="display:grid;gap:10px;"><div><label>Title</label><input id="ab-t" /></div><div><label>Category</label><select id="ab-c"><option value="flights">Flights</option><option value="accommodation">Accommodation</option><option value="trains">Trains</option><option value="car_rentals">Car Rentals</option><option value="tours_activities">Tours</option></select></div><div><label>Price</label><input id="ab-p" type="number" value="0" /></div><div class="row" style="justify-content:flex-end;"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveBook('${tripId}')">Save</button></div></div>`);
-};
-window.saveBook = function(tripId) {
-  const title = document.getElementById("ab-t").value.trim(); if (!title) return;
-  const s = loadStore(); const trip = s.trips.find(t => t.id === tripId);
-  s.bookings.unshift({ id: uid(), trip_id: tripId, user_id: USER_ID, title, category: document.getElementById("ab-c").value, status: "booked", total_price: parseFloat(document.getElementById("ab-p").value) || 0, deposit_paid: 0, currency: trip.currency });
-  saveStore(s); closeModal(); render();
-};
-
-window.addItinModal = function(tripId, defDate) {
-  openModal(`<h3 style="margin:0 0 12px;">Add Activity</h3><div style="display:grid;gap:10px;"><div><label>Title</label><input id="ai-t" /></div><div><label>Date</label><input id="ai-d" type="date" value="${defDate}" /></div><div><label>Time</label><input id="ai-tm" type="time" value="09:00" /></div><div class="row" style="justify-content:flex-end;"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveItin('${tripId}')">Save</button></div></div>`);
-};
-window.saveItin = function(tripId) {
-  const title = document.getElementById("ai-t").value.trim(); if (!title) return;
-  const s = loadStore();
-  s.itineraries.push({ id: uid(), trip_id: tripId, user_id: USER_ID, title, activity_date: document.getElementById("ai-d").value, start_time: document.getElementById("ai-tm").value, category: "sightseeing", estimated_cost: 0, is_completed: false, sort_order: s.itineraries.length });
-  saveStore(s); closeModal(); render();
-};
-
-window.addPackModal = function(tripId) {
-  openModal(`<h3 style="margin:0 0 12px;">Add Packing Item</h3><div style="display:grid;gap:10px;"><div><label>Item Name</label><input id="ap-n" /></div><div><label>Category</label><input id="ap-c" value="Clothing" /></div><div class="row" style="justify-content:flex-end;"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="savePack('${tripId}')">Save</button></div></div>`);
-};
-window.savePack = function(tripId) {
-  const n = document.getElementById("ap-n").value.trim(); if (!n) return;
-  const s = loadStore();
-  s.packingItems.push({ id: uid(), trip_id: tripId, user_id: USER_ID, item_name: n, category_name: document.getElementById("ap-c").value.trim() || "Clothing", quantity: 1, is_packed: false, priority: "medium" });
-  saveStore(s); closeModal(); render();
-};
+window.deleteTrip = function(id) { if (!confirm("Delete this trip?")) return; const s = loadStore(); s.trips = s.trips.filter(t => t.id !== id); saveStore(s); toast("Trip deleted"); go("trips"); };
+window.delItem = function(col, id) { const s = loadStore(); s[col] = s[col].filter(x => x.id !== id); saveStore(s); render(); };
+window.addDestModal = function(tripId) { openModal(`<h3 style="margin:0 0 12px;">Add Destination</h3><div style="display:grid;gap:10px;"><div><label>Country</label><input id="ad-c" /></div><div><label>City</label><input id="ad-city" /></div><div class="row" style="justify-content:flex-end;"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveDest('${tripId}')">Save</button></div></div>`); };
+window.saveDest = function(tripId) { const c = document.getElementById("ad-c").value.trim(); if (!c) return; const s = loadStore(); s.destinations.push({ id: uid(), trip_id: tripId, user_id: USER_ID, country: c, city: document.getElementById("ad-city").value.trim(), sort_order: s.destinations.length }); saveStore(s); closeModal(); render(); };
+window.addTravellerModal = function(tripId) { openModal(`<h3 style="margin:0 0 12px;">Add Traveller</h3><div style="display:grid;gap:10px;"><div><label>Name</label><input id="at-name" /></div><div><label>Relationship</label><input id="at-rel" value="Friend" /></div><div class="row" style="justify-content:flex-end;"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveTrav('${tripId}')">Add</button></div></div>`); };
+window.saveTrav = function(tripId) { const name = document.getElementById("at-name").value.trim(); if (!name) return; const s = loadStore(); const tid = uid(); const now = new Date().toISOString(); s.travellers.push({ id: tid, user_id: USER_ID, name, relationship: document.getElementById("at-rel").value.trim(), is_self: false, created_at: now, updated_at: now }); s.tripMembers.push({ id: uid(), trip_id: tripId, traveller_id: tid, user_id: USER_ID, role: "traveller", created_at: now }); saveStore(s); closeModal(); render(); };
+window.addExpenseModal = function(tripId) { openModal(`<h3 style="margin:0 0 12px;">Add Expense</h3><div style="display:grid;gap:10px;"><div><label>Title</label><input id="ae-t" /></div><div><label>Category</label><input id="ae-c" value="Food & Dining" /></div><div><label>Date</label><input id="ae-d" type="date" value="${new Date().toISOString().slice(0,10)}" /></div><div><label>Amount</label><input id="ae-a" type="number" step="0.01" /></div><div class="row" style="justify-content:flex-end;"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveExp('${tripId}')">Save</button></div></div>`); };
+window.saveExp = function(tripId) { const title = document.getElementById("ae-t").value.trim(); const amt = parseFloat(document.getElementById("ae-a").value) || 0; if (!title || amt <= 0) return; const s = loadStore(); const trip = s.trips.find(t => t.id === tripId); const members = s.tripMembers.filter(m => m.trip_id === tripId); const expId = uid(); const now = new Date().toISOString(); s.expenses.unshift({ id: expId, trip_id: tripId, user_id: USER_ID, title, category_name: document.getElementById("ae-c").value.trim() || "Miscellaneous", expense_date: document.getElementById("ae-d").value, original_amount: amt, original_currency: trip.currency, exchange_rate: 1, rate_source: "base", base_amount: amt, base_currency: trip.currency, paid_by_traveller_id: members[0] ? members[0].traveller_id : null, expense_type: "shared", split_method: "equal", payment_status: "paid", is_deleted: false, created_at: now, updated_at: now }); if (members.length > 0) { const share = round(amt / members.length); members.forEach(m => s.expenseShares.push({ id: uid(), expense_id: expId, traveller_id: m.traveller_id, share_amount: share, is_included: true })); } saveStore(s); closeModal(); render(); toast("Expense added"); };
+window.softDelExpense = function(id) { const s = loadStore(); s.expenses = s.expenses.map(e => e.id === id ? { ...e, is_deleted: true } : e); saveStore(s); render(); };
+window.addBookingModal = function(tripId) { openModal(`<h3 style="margin:0 0 12px;">Add Booking</h3><div style="display:grid;gap:10px;"><div><label>Title</label><input id="ab-t" /></div><div><label>Category</label><select id="ab-c"><option value="flights">Flights</option><option value="accommodation">Accommodation</option><option value="trains">Trains</option><option value="car_rentals">Car Rentals</option><option value="tours_activities">Tours</option></select></div><div><label>Price</label><input id="ab-p" type="number" value="0" /></div><div class="row" style="justify-content:flex-end;"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveBook('${tripId}')">Save</button></div></div>`); };
+window.saveBook = function(tripId) { const title = document.getElementById("ab-t").value.trim(); if (!title) return; const s = loadStore(); const trip = s.trips.find(t => t.id === tripId); s.bookings.unshift({ id: uid(), trip_id: tripId, user_id: USER_ID, title, category: document.getElementById("ab-c").value, status: "booked", total_price: parseFloat(document.getElementById("ab-p").value) || 0, deposit_paid: 0, currency: trip.currency }); saveStore(s); closeModal(); render(); };
+window.addItinModal = function(tripId, defDate) { openModal(`<h3 style="margin:0 0 12px;">Add Activity</h3><div style="display:grid;gap:10px;"><div><label>Title</label><input id="ai-t" /></div><div><label>Date</label><input id="ai-d" type="date" value="${defDate}" /></div><div><label>Time</label><input id="ai-tm" type="time" value="09:00" /></div><div class="row" style="justify-content:flex-end;"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveItin('${tripId}')">Save</button></div></div>`); };
+window.saveItin = function(tripId) { const title = document.getElementById("ai-t").value.trim(); if (!title) return; const s = loadStore(); s.itineraries.push({ id: uid(), trip_id: tripId, user_id: USER_ID, title, activity_date: document.getElementById("ai-d").value, start_time: document.getElementById("ai-tm").value, category: "sightseeing", estimated_cost: 0, is_completed: false, sort_order: s.itineraries.length }); saveStore(s); closeModal(); render(); };
+window.addPackModal = function(tripId) { openModal(`<h3 style="margin:0 0 12px;">Add Packing Item</h3><div style="display:grid;gap:10px;"><div><label>Item Name</label><input id="ap-n" /></div><div><label>Category</label><input id="ap-c" value="Clothing" /></div><div class="row" style="justify-content:flex-end;"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="savePack('${tripId}')">Save</button></div></div>`); };
+window.savePack = function(tripId) { const n = document.getElementById("ap-n").value.trim(); if (!n) return; const s = loadStore(); s.packingItems.push({ id: uid(), trip_id: tripId, user_id: USER_ID, item_name: n, category_name: document.getElementById("ap-c").value.trim() || "Clothing", quantity: 1, is_packed: false, priority: "medium" }); saveStore(s); closeModal(); render(); };
 window.togglePack = function(id) { const s = loadStore(); s.packingItems = s.packingItems.map(p => p.id === id ? { ...p, is_packed: !p.is_packed } : p); saveStore(s); render(); };
-
-window.addTaskModal = function(tripId) {
-  openModal(`<h3 style="margin:0 0 12px;">Add Checklist Task</h3><div style="display:grid;gap:10px;"><div><label>Task</label><input id="atk-t" /></div><div class="row" style="justify-content:flex-end;"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveTask('${tripId}')">Save</button></div></div>`);
-};
-window.saveTask = function(tripId) {
-  const t = document.getElementById("atk-t").value.trim(); if (!t) return;
-  const s = loadStore();
-  s.checklistTasks.push({ id: uid(), trip_id: tripId, user_id: USER_ID, title: t, category: "When You Book", priority: "medium", is_completed: false });
-  saveStore(s); closeModal(); render();
-};
+window.addTaskModal = function(tripId) { openModal(`<h3 style="margin:0 0 12px;">Add Checklist Task</h3><div style="display:grid;gap:10px;"><div><label>Task</label><input id="atk-t" /></div><div class="row" style="justify-content:flex-end;"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveTask('${tripId}')">Save</button></div></div>`); };
+window.saveTask = function(tripId) { const t = document.getElementById("atk-t").value.trim(); if (!t) return; const s = loadStore(); s.checklistTasks.push({ id: uid(), trip_id: tripId, user_id: USER_ID, title: t, category: "When You Book", priority: "medium", is_completed: false }); saveStore(s); closeModal(); render(); };
 window.toggleTask = function(id) { const s = loadStore(); s.checklistTasks = s.checklistTasks.map(t => t.id === id ? { ...t, is_completed: !t.is_completed } : t); saveStore(s); render(); };
-
-window.setMonthlyBudgetModal = function(m, y, cur) {
-  openModal(`<h3 style="margin:0 0 12px;">Set Monthly Budget</h3><div><label>Planned Amount</label><input id="mb-a" type="number" value="${cur}" /></div><div class="row" style="justify-content:flex-end;margin-top:12px;"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveMB(${m},${y})">Save</button></div>`);
-};
-window.saveMB = function(m, y) {
-  const amt = parseFloat(document.getElementById("mb-a").value) || 0;
-  const s = loadStore();
-  s.monthlyBudgets = s.monthlyBudgets.filter(b => !(b.budget_month === m && b.budget_year === y));
-  s.monthlyBudgets.push({ id: uid(), user_id: USER_ID, budget_month: m, budget_year: y, planned_amount: amt, currency: s.profile.default_currency || "USD" });
-  saveStore(s); closeModal(); render(); toast("Monthly budget saved");
-};
-
-window.addGoalModal = function() {
-  openModal(`<h3 style="margin:0 0 12px;">Add Travel Goal</h3><div style="display:grid;gap:10px;"><div><label>Destination</label><input id="ag-d" /></div><div><label>Country</label><input id="ag-c" /></div><div><label>Estimated Budget</label><input id="ag-b" type="number" value="2500" /></div><div class="row" style="justify-content:flex-end;"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveGoal()">Save</button></div></div>`);
-};
-window.saveGoal = function() {
-  const d = document.getElementById("ag-d").value.trim(); const c = document.getElementById("ag-c").value.trim();
-  if (!d || !c) return;
-  const s = loadStore();
-  s.goals.unshift({ id: uid(), user_id: USER_ID, destination: d, country: c, estimated_budget: parseFloat(document.getElementById("ag-b").value) || 0, saved_amount: 0, currency: s.profile.default_currency || "USD", status: "dreaming" });
-  saveStore(s); closeModal(); render();
-};
-window.addGoalSavings = function(id, delta) {
-  const s = loadStore(); s.goals = s.goals.map(g => g.id === id ? { ...g, saved_amount: (g.saved_amount || 0) + delta } : g); saveStore(s); render();
-};
-
-window.saveProfileSettings = function() {
-  const s = loadStore();
-  s.profile.full_name = document.getElementById("set-name").value.trim() || "Traveller";
-  s.profile.default_currency = document.getElementById("set-curr").value.trim().toUpperCase() || "USD";
-  saveStore(s); toast("Preferences saved"); render();
-};
-
-window.exportBackup = function() {
-  const store = loadStore();
-  const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), version: 1, data: store }, null, 2)], { type: "application/json" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-  a.download = `trip-planner-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
-  toast("Backup JSON downloaded");
-};
-
-window.restoreBackup = async function(ev) {
-  const file = ev.target.files[0]; if (!file) return;
-  try {
-    const parsed = JSON.parse(await file.text());
-    const data = parsed.data || parsed;
-    if (!data.profile || !Array.isArray(data.trips)) throw new Error("Invalid backup");
-    saveStore(data); toast("Backup restored!"); render();
-  } catch (err) { toast("Invalid backup JSON file"); }
-  ev.target.value = "";
-};
-
-window.exportExpensesCsv = function() {
-  const s = loadStore();
-  const rows = ["Date,Title,Category,Amount,Currency,Status", ...s.expenses.filter(e=>!e.is_deleted).map(e => `${e.expense_date},"${e.title}","${e.category_name}",${e.base_amount},${e.base_currency},${e.payment_status}`)];
-  const blob = new Blob([rows.join("\n")], { type: "text/csv" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-  a.download = `trip-planner-expenses-${new Date().toISOString().slice(0,10)}.csv`; a.click();
-  toast("Expenses CSV downloaded");
-};
+window.setMonthlyBudgetModal = function(m, y, cur) { openModal(`<h3 style="margin:0 0 12px;">Set Monthly Budget</h3><div><label>Planned Amount</label><input id="mb-a" type="number" value="${cur}" /></div><div class="row" style="justify-content:flex-end;margin-top:12px;"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveMB(${m},${y})">Save</button></div>`); };
+window.saveMB = function(m, y) { const amt = parseFloat(document.getElementById("mb-a").value) || 0; const s = loadStore(); s.monthlyBudgets = s.monthlyBudgets.filter(b => !(b.budget_month === m && b.budget_year === y)); s.monthlyBudgets.push({ id: uid(), user_id: USER_ID, budget_month: m, budget_year: y, planned_amount: amt, currency: s.profile.default_currency || "USD" }); saveStore(s); closeModal(); render(); toast("Monthly budget saved"); };
+window.addGoalModal = function() { openModal(`<h3 style="margin:0 0 12px;">Add Travel Goal</h3><div style="display:grid;gap:10px;"><div><label>Destination</label><input id="ag-d" /></div><div><label>Country</label><input id="ag-c" /></div><div><label>Estimated Budget</label><input id="ag-b" type="number" value="2500" /></div><div class="row" style="justify-content:flex-end;"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveGoal()">Save</button></div></div>`); };
+window.saveGoal = function() { const d = document.getElementById("ag-d").value.trim(); const c = document.getElementById("ag-c").value.trim(); if (!d || !c) return; const s = loadStore(); s.goals.unshift({ id: uid(), user_id: USER_ID, destination: d, country: c, estimated_budget: parseFloat(document.getElementById("ag-b").value) || 0, saved_amount: 0, currency: s.profile.default_currency || "USD", status: "dreaming" }); saveStore(s); closeModal(); render(); };
+window.addGoalSavings = function(id, delta) { const s = loadStore(); s.goals = s.goals.map(g => g.id === id ? { ...g, saved_amount: (g.saved_amount || 0) + delta } : g); saveStore(s); render(); };
+window.saveProfileSettings = function() { const s = loadStore(); s.profile.full_name = document.getElementById("set-name").value.trim() || "Traveller"; s.profile.default_currency = document.getElementById("set-curr").value.trim().toUpperCase() || "USD"; saveStore(s); toast("Preferences saved"); render(); };
+window.exportBackup = function() { const store = loadStore(); const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), version: 1, data: store }, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `trip-planner-backup-${new Date().toISOString().slice(0,10)}.json`; a.click(); toast("Backup JSON downloaded"); };
+window.restoreBackup = async function(ev) { const file = ev.target.files[0]; if (!file) return; try { const parsed = JSON.parse(await file.text()); const data = parsed.data || parsed; if (!data.profile || !Array.isArray(data.trips)) throw new Error("Invalid backup"); saveStore(data); toast("Backup restored!"); render(); } catch { toast("Invalid backup JSON file"); } ev.target.value = ""; };
+window.exportExpensesCsv = function() { const s = loadStore(); const rows = ["Date,Title,Category,Amount,Currency,Status", ...s.expenses.filter(e=>!e.is_deleted).map(e => `${e.expense_date},"${e.title}","${e.category_name}",${e.base_amount},${e.base_currency},${e.payment_status}`)]; const blob = new Blob([rows.join("\n")], { type: "text/csv" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `trip-planner-expenses-${new Date().toISOString().slice(0,10)}.csv`; a.click(); toast("Expenses CSV downloaded"); };
 
 window.loadDemoTrip = function() {
   const s = loadStore(); const id = uid(); const now = new Date().toISOString();
@@ -733,6 +685,7 @@ window.loadDemoTrip = function() {
   saveStore(s); toast("Sample demo trip loaded"); go("tripDetail", id);
 };
 
+applyTheme(localStorage.getItem(THEME_KEY) || "indigo-horizon");
 render();
 </script>
 </body>

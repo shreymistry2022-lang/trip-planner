@@ -469,9 +469,8 @@ export function DashboardClient({
                     href={`/trips/${trip.id}`}
                     className="group relative h-48 overflow-hidden rounded-2xl border border-border-subtle shadow-sm transition-transform hover:-translate-y-0.5"
                     style={{
-                      background: trip.cover_image_url
-                        ? undefined
-                        : TRIP_CARD_GRADIENTS[idx % TRIP_CARD_GRADIENTS.length],
+                      background:
+                        TRIP_CARD_GRADIENTS[idx % TRIP_CARD_GRADIENTS.length],
                     }}
                   >
                     {trip.cover_image_url && (
@@ -479,6 +478,10 @@ export function DashboardClient({
                       <img
                         src={trip.cover_image_url}
                         alt={trip.name}
+                        referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                     )}

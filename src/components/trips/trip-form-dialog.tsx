@@ -2,9 +2,20 @@
 
 import React, { useState, useEffect } from "react";
 import { differenceInCalendarDays, parseISO } from "date-fns";
-import { loadStore, updateStore, createId, appendActivity, LOCAL_USER_ID } from "@/lib/local-store";
+import { Image as ImageIcon, Upload, AlertCircle } from "lucide-react";
+import {
+  loadStore,
+  updateStore,
+  createId,
+  appendActivity,
+  LOCAL_USER_ID,
+} from "@/lib/local-store";
 import { IS_DEMO_MODE, DEMO_MAX_CUSTOM_TRIPS } from "@/lib/demo-mode";
-import { SUPPORTED_CURRENCIES, TRIP_STATUSES, TRIP_TYPES } from "@/lib/constants";
+import {
+  SUPPORTED_CURRENCIES,
+  TRIP_STATUSES,
+  TRIP_TYPES,
+} from "@/lib/constants";
 import { tripSchema } from "@/lib/validations";
 import type { Trip } from "@/types/database";
 import { Dialog } from "@/components/ui/dialog";
@@ -49,12 +60,14 @@ export function TripFormDialog({
   const [currency, setCurrency] = useState(defaultCurrency || "USD");
   const [estimatedBudget, setEstimatedBudget] = useState("0");
   const [coverImageUrl, setCoverImageUrl] = useState("");
+  const [imgPreviewError, setImgPreviewError] = useState(false);
   const [description, setDescription] = useState("");
   const [notes, setNotes] = useState("");
 
   useEffect(() => {
     if (!open) return;
     setError(null);
+    setImgPreviewError(false);
     if (initialTrip) {
       setName(initialTrip.name);
       setTripType(initialTrip.trip_type);
@@ -69,7 +82,9 @@ export function TripFormDialog({
       setDescription(initialTrip.description || "");
       setNotes(initialTrip.notes || "");
     } else {
-      setName(prefill?.main_destination ? `${prefill.main_destination} Trip` : "");
+      setName(
+        prefill?.main_destination ? `${prefill.main_destination} Trip` : ""
+      );
       setTripType("solo");
       setStatus("planning");
       setMainDestination(prefill?.main_destination || "");
@@ -98,6 +113,27 @@ export function TripFormDialog({
     }
   }, [startDate, endDate]);
 
+  async function handleImageFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 1.5 * 1024 * 1024) {
+      toast({
+        title: "Image too large",
+        description: "Please choose an image under 1.5 MB.",
+        type: "error",
+      });
+      e.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setCoverImageUrl(String(reader.result));
+      setImgPreviewError(false);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -112,7 +148,7 @@ export function TripFormDialog({
       traveller_count: travellerCount,
       currency,
       estimated_budget: estimatedBudget,
-      cover_image_url: coverImageUrl || null,
+      cover_image_url: coverImageUrl.trim() || null,
       description: description || null,
       notes: notes || null,
     });
@@ -339,14 +375,55 @@ export function TripFormDialog({
             </div>
           </div>
 
-          <div className="sm:col-span-2">
-            <Label htmlFor="trip-cover">Cover Image URL (Optional)</Label>
-            <Input
-              id="trip-cover"
-              value={coverImageUrl}
-              onChange={(e) => setCoverImageUrl(e.target.value)}
-              placeholder="https://..."
-            />
+          <div className="sm:col-span-2 space-y-2">
+            <Label htmlFor="trip-cover">Cover Image (Paste Direct URL or Upload)</Label>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Input
+                id="trip-cover"
+                value={coverImageUrl}
+                onChange={(e) => {
+                  setCoverImageUrl(e.target.value);
+                  setImgPreviewError(false);
+                }}
+                placeholder="https://images.unsplash.com/photo-..."
+              />
+              <label className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-border-subtle bg-surface px-4 text-xs font-semibold text-text-primary hover:bg-bg-primary cursor-pointer">
+                <Upload className="h-3.5 w-3.5 text-accent-primary" />
+                <span>Upload Photo</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleImageFile}
+                />
+              </label>
+            </div>
+
+            {coverImageUrl.trim() && (
+              <div className="rounded-xl border border-border-subtle bg-bg-primary p-2.5">
+                {imgPreviewError ? (
+                  <div className="flex items-start gap-2 text-xs text-[#C46B67]">
+                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                    <span>
+                      Could not load image from this URL. Make sure you pasted a
+                      direct image link (not a webpage link), or use{" "}
+                      <strong>Upload Photo</strong> instead.
+                    </span>
+                  </div>
+                ) : (
+                  <div className="relative h-28 w-full overflow-hidden rounded-lg">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={coverImageUrl.trim()}
+                      alt="Cover preview"
+                      referrerPolicy="no-referrer"
+                      onError={() => setImgPreviewError(true)}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="sm:col-span-2">

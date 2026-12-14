@@ -181,6 +181,10 @@ export function TripsClient({
                       <img
                         src={trip.cover_image_url}
                         alt={trip.name}
+                        referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
                         className="h-full w-full object-cover"
                       />
                     </div>
