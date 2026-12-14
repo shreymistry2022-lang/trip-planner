@@ -62,6 +62,7 @@ const SECONDARY_NAV: NavItem[] = [
   { label: "Past Trips", href: "/past-trips", icon: <History className="h-4 w-4" /> },
   { label: "Documents", href: "/documents", icon: <FileText className="h-4 w-4" /> },
   { label: "Currency Converter", href: "/currency", icon: <ArrowLeftRight className="h-4 w-4" /> },
+  { label: "Product Demo & Buy", href: "/demo", icon: <Compass className="h-4 w-4" /> },
   { label: "Settings", href: "/settings", icon: <Settings className="h-4 w-4" /> },
 ];
 
