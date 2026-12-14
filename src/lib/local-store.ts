@@ -190,11 +190,30 @@ export function seedDemoTripInStore(): string {
   const currency = store.profile.default_currency || "USD";
   const now = new Date();
   const nowIso = now.toISOString();
+
+  // If demo trips already exist, return the first one without duplicating
+  const existingDemo = store.trips.find((t) => t.is_demo && !t.archived_at);
+  if (existingDemo) {
+    return existingDemo.id;
+  }
+
   const start = addDays(now, 35);
   const end = addDays(start, 6);
   const startStr = format(start, "yyyy-MM-dd");
   const endStr = format(end, "yyyy-MM-dd");
   const tripId = createId();
+
+  const trip2Id = createId();
+  const t2Start = addDays(now, 95);
+  const t2End = addDays(t2Start, 9);
+  const t2StartStr = format(t2Start, "yyyy-MM-dd");
+  const t2EndStr = format(t2End, "yyyy-MM-dd");
+
+  const trip3Id = createId();
+  const t3Start = addDays(now, -45);
+  const t3End = addDays(t3Start, 5);
+  const t3StartStr = format(t3Start, "yyyy-MM-dd");
+  const t3EndStr = format(t3End, "yyyy-MM-dd");
 
   const selfTraveller =
     store.travellers.find((t) => t.is_self) || store.travellers[0];
@@ -231,10 +250,57 @@ export function seedDemoTripInStore(): string {
     traveller_count: 2,
     currency,
     estimated_budget: 4500,
-    cover_image_url: null,
+    cover_image_url:
+      "https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1000&q=80",
     description:
       "Sample demonstration trip showing destinations, bookings, split expenses, packing lists, and daily itinerary.",
     notes: "Labelled sample demo data stored locally in your browser.",
+    is_demo: true,
+    archived_at: null,
+    created_at: nowIso,
+    updated_at: nowIso,
+  };
+
+  const trip2: Trip = {
+    id: trip2Id,
+    user_id: LOCAL_USER_ID,
+    name: "Sample Demo: Kyoto & Tokyo Spring",
+    trip_type: "friends",
+    status: "planning",
+    main_destination: "Japan",
+    start_date: t2StartStr,
+    end_date: t2EndStr,
+    traveller_count: 4,
+    currency,
+    estimated_budget: 6200,
+    cover_image_url:
+      "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1000&q=80",
+    description:
+      "Sample friends trip featuring cherry blossom spots, rail passes, and shared dining expenses.",
+    notes: "Labelled sample demo data.",
+    is_demo: true,
+    archived_at: null,
+    created_at: nowIso,
+    updated_at: nowIso,
+  };
+
+  const trip3: Trip = {
+    id: trip3Id,
+    user_id: LOCAL_USER_ID,
+    name: "Sample Demo: Swiss Alps Retreat",
+    trip_type: "family",
+    status: "completed",
+    main_destination: "Switzerland",
+    start_date: t3StartStr,
+    end_date: t3EndStr,
+    traveller_count: 3,
+    currency,
+    estimated_budget: 3800,
+    cover_image_url:
+      "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1000&q=80",
+    description:
+      "Completed sample family trip to Zermatt & Zurich for Past Trips & Reports history.",
+    notes: "Labelled sample demo data.",
     is_demo: true,
     archived_at: null,
     created_at: nowIso,
@@ -271,6 +337,38 @@ export function seedDemoTripInStore(): string {
       notes: null,
       image_url: null,
       sort_order: 1,
+      created_at: nowIso,
+      updated_at: nowIso,
+    },
+    {
+      id: createId(),
+      trip_id: trip2Id,
+      user_id: LOCAL_USER_ID,
+      country: "Japan",
+      city: "Kyoto",
+      place_name: "Gion & Arashiyama",
+      arrival_date: t2StartStr,
+      departure_date: t2EndStr,
+      address: null,
+      notes: null,
+      image_url: null,
+      sort_order: 0,
+      created_at: nowIso,
+      updated_at: nowIso,
+    },
+    {
+      id: createId(),
+      trip_id: trip3Id,
+      user_id: LOCAL_USER_ID,
+      country: "Switzerland",
+      city: "Zermatt",
+      place_name: "Matterhorn Valley",
+      arrival_date: t3StartStr,
+      departure_date: t3EndStr,
+      address: null,
+      notes: null,
+      image_url: null,
+      sort_order: 0,
       created_at: nowIso,
       updated_at: nowIso,
     },
@@ -584,7 +682,7 @@ export function seedDemoTripInStore(): string {
         {
           ...prev,
           travellers: [...prev.travellers, ...extraTravellers],
-          trips: [trip, ...prev.trips],
+          trips: [trip, trip2, trip3, ...prev.trips],
           destinations: [...prev.destinations, ...dests],
           tripMembers: [...prev.tripMembers, ...newMembers],
           monthlyBudgets: nextMonthlyBudgets,
