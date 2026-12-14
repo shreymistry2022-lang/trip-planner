@@ -440,6 +440,14 @@ export function SettingsClient({
                   <Download className="h-4 w-4" />
                   Backup Full Data (JSON)
                 </Button>
+                <a
+                  href="/downloads/trip-planner-offline.zip"
+                  download="trip-planner-offline.zip"
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-border-subtle bg-white px-4 text-sm font-medium text-text-primary hover:bg-bg-primary"
+                >
+                  <Download className="h-4 w-4" />
+                  <span>Download Offline HTML (.zip)</span>
+                </a>
                 <label className="inline-flex h-10 items-center gap-2 rounded-xl border border-border-subtle bg-white px-4 text-sm font-medium text-text-primary hover:bg-bg-primary cursor-pointer">
                   <Upload className="h-4 w-4" />
                   <span>Restore from Backup (JSON)</span>
