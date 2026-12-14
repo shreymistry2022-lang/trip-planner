@@ -20,36 +20,72 @@ export async function GET(request: Request) {
   const apiUrl =
     process.env.EXCHANGE_RATE_API_URL || "https://v6.exchangerate-api.com/v6";
 
-  if (!apiKey) {
-    return NextResponse.json({
-      from,
-      to,
-      rate: null,
-      source: "manual_required",
-      isLive: false,
-      message:
-        "No EXCHANGE_RATE_API_KEY configured. Enter a manual exchange rate below.",
-      updatedAt: null,
-    });
-  }
-
   try {
-    const res = await fetch(`${apiUrl}/${apiKey}/pair/${from}/${to}`, {
-      next: { revalidate: 3600 },
-    });
-    if (!res.ok) throw new Error(`Provider returned ${res.status}`);
-    const data = await res.json();
-    if (typeof data.conversion_rate !== "number") {
-      throw new Error("Unexpected response from exchange rate provider");
+    if (apiKey) {
+      const res = await fetch(`${apiUrl}/${apiKey}/pair/${from}/${to}`, {
+        next: { revalidate: 3600 },
+      });
+      if (!res.ok) throw new Error(`Provider returned ${res.status}`);
+      const data = await res.json();
+      if (typeof data.conversion_rate !== "number") {
+        throw new Error("Unexpected response from exchange rate provider");
+      }
+
+      return NextResponse.json({
+        from,
+        to,
+        rate: data.conversion_rate,
+        source: "ExchangeRate-API",
+        isLive: true,
+        updatedAt: data.time_last_update_utc || new Date().toISOString(),
+      });
+    }
+
+    // Free, keyless live provider fallback (Open ExchangeRate-API -> Frankfurter ECB)
+    try {
+      const openRes = await fetch(
+        `https://open.er-api.com/v6/latest/${encodeURIComponent(from)}`,
+        { next: { revalidate: 3600 } }
+      );
+      if (openRes.ok) {
+        const openData = await openRes.json();
+        const rate = openData?.rates?.[to];
+        if (typeof rate === "number") {
+          return NextResponse.json({
+            from,
+            to,
+            rate,
+            source: "Open ExchangeRate-API (Live)",
+            isLive: true,
+            updatedAt:
+              openData.time_last_update_utc || new Date().toISOString(),
+          });
+        }
+      }
+    } catch {
+      // Fall through to Frankfurter ECB API
+    }
+
+    const frankRes = await fetch(
+      `https://api.frankfurter.app/latest?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
+      { next: { revalidate: 3600 } }
+    );
+    if (!frankRes.ok) throw new Error(`Provider returned ${frankRes.status}`);
+    const frankData = await frankRes.json();
+    const frankRate = frankData?.rates?.[to];
+    if (typeof frankRate !== "number") {
+      throw new Error(`Currency pair ${from}/${to} not available`);
     }
 
     return NextResponse.json({
       from,
       to,
-      rate: data.conversion_rate,
-      source: "ExchangeRate-API",
+      rate: frankRate,
+      source: "Frankfurter ECB (Live)",
       isLive: true,
-      updatedAt: data.time_last_update_utc || new Date().toISOString(),
+      updatedAt: frankData.date
+        ? `${frankData.date}T00:00:00Z`
+        : new Date().toISOString(),
     });
   } catch (err) {
     return NextResponse.json(
