@@ -678,14 +678,18 @@ window.exportExpensesCsv = function() { const s = loadStore(); const rows = ["Da
 
 window.loadDemoTrip = function() {
   const s = loadStore();
-  if (s.trips.some(t => t.is_demo && !t.archived_at)) { toast("Demo trips already loaded"); go("dashboard"); return; }
+  const names = new Set(s.trips.map(t => t.name));
+  if (names.has("Sample Demo: Amalfi & Rome Escape") && names.has("Sample Demo: Kyoto & Tokyo Spring") && names.has("Sample Demo: Swiss Alps Retreat")) {
+    toast("All 3 demo trips already loaded"); go("dashboard"); return;
+  }
   const id = uid(), id2 = uid(), id3 = uid(); const now = new Date().toISOString();
   const curr = s.profile.default_currency || "USD";
-  s.trips.unshift(
+  const demoTrips = [
     { id, user_id: USER_ID, name: "Sample Demo: Amalfi & Rome Escape", trip_type: "couple", status: "upcoming", main_destination: "Italy", start_date: "2027-06-10", end_date: "2027-06-16", traveller_count: 2, currency: curr, estimated_budget: 4500, cover_image_url: "https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1000&q=80", is_demo: true, archived_at: null, created_at: now, updated_at: now },
     { id: id2, user_id: USER_ID, name: "Sample Demo: Kyoto & Tokyo Spring", trip_type: "friends", status: "planning", main_destination: "Japan", start_date: "2027-09-04", end_date: "2027-09-14", traveller_count: 4, currency: curr, estimated_budget: 6200, cover_image_url: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1000&q=80", is_demo: true, archived_at: null, created_at: now, updated_at: now },
     { id: id3, user_id: USER_ID, name: "Sample Demo: Swiss Alps Retreat", trip_type: "family", status: "completed", main_destination: "Switzerland", start_date: "2026-08-12", end_date: "2026-08-17", traveller_count: 3, currency: curr, estimated_budget: 3800, cover_image_url: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1000&q=80", is_demo: true, archived_at: null, created_at: now, updated_at: now }
-  );
+  ].filter(t => !names.has(t.name));
+  s.trips.unshift(...demoTrips);
   s.destinations.push(
     { id: uid(), trip_id: id, user_id: USER_ID, country: "Italy", city: "Rome", arrival_date: "2027-06-10", departure_date: "2027-06-13", sort_order: 0 },
     { id: uid(), trip_id: id2, user_id: USER_ID, country: "Japan", city: "Kyoto", arrival_date: "2027-09-04", departure_date: "2027-09-14", sort_order: 0 },
