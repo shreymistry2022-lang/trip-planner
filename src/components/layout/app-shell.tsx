@@ -70,7 +70,6 @@ const SECONDARY_NAV: NavItem[] = [
   { label: "Past Trips", href: "/past-trips", icon: <History className="h-4 w-4" /> },
   { label: "Documents", href: "/documents", icon: <FileText className="h-4 w-4" /> },
   { label: "Currency Converter", href: "/currency", icon: <ArrowLeftRight className="h-4 w-4" /> },
-  { label: "Product Demo & Buy", href: "/demo", icon: <Compass className="h-4 w-4" /> },
   { label: "Settings", href: "/settings", icon: <Settings className="h-4 w-4" /> },
 ];
 
@@ -228,17 +227,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               );
             })}
             {IS_DEMO_MODE ? (
-              <Link
-                href="/demo#pricing"
+              <a
+                href={getCheckoutUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-accent-primary hover:bg-accent-soft/60 transition-colors"
               >
                 <span className="shrink-0">
                   <HardDriveDownload className="h-4 w-4" />
                 </span>
                 {!collapsed && (
-                  <span className="truncate">Get Offline App (Pro)</span>
+                  <span className="truncate">Get Offline App (Etsy)</span>
                 )}
-              </Link>
+              </a>
             ) : (
               <a
                 href="/downloads/trip-planner-offline.zip"
