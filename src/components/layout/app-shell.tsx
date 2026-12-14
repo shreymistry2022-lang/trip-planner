@@ -33,9 +33,16 @@ import {
 } from "lucide-react";
 import { cn, getInitials } from "@/lib/utils";
 import { loadStore, seedDemoTripInStore } from "@/lib/local-store";
-import { IS_DEMO_MODE, getCheckoutUrl } from "@/lib/demo-mode";
+import {
+  IS_DEMO_MODE,
+  DEMO_MAX_CHANGES,
+  getDemoChangesRemaining,
+  getCheckoutUrl,
+} from "@/lib/demo-mode";
 import { COLOR_THEMES } from "@/lib/themes";
 import { useColorTheme } from "@/components/ui/theme-provider";
+import { Dialog } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { GlobalSearchDialog } from "./global-search";
 import { NotificationsPopover } from "./notifications-popover";
 import { WebTour } from "./web-tour";
@@ -83,19 +90,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
+  const [demoRemaining, setDemoRemaining] = useState(DEMO_MAX_CHANGES);
+  const [demoLimitModal, setDemoLimitModal] = useState(false);
   const { theme, setThemeId } = useColorTheme();
   const [fullName, setFullName] = useState("Traveller");
   const [isOnline, setIsOnline] = useState(true);
 
   useEffect(() => {
     setIsOnline(typeof navigator !== "undefined" ? navigator.onLine : true);
+    setDemoRemaining(getDemoChangesRemaining());
     const onUp = () => setIsOnline(true);
     const onDown = () => setIsOnline(false);
+    const onDemoChange = () => setDemoRemaining(getDemoChangesRemaining());
+    const onDemoLimit = () => {
+      setDemoRemaining(0);
+      setDemoLimitModal(true);
+    };
     window.addEventListener("online", onUp);
     window.addEventListener("offline", onDown);
+    window.addEventListener("tp-demo-change", onDemoChange);
+    window.addEventListener("tp-demo-limit-modal", onDemoLimit);
     return () => {
       window.removeEventListener("online", onUp);
       window.removeEventListener("offline", onDown);
+      window.removeEventListener("tp-demo-change", onDemoChange);
+      window.removeEventListener("tp-demo-limit-modal", onDemoLimit);
     };
   }, []);
 
@@ -261,15 +280,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content Column */}
       <div className="flex min-w-0 flex-1 flex-col">
         {IS_DEMO_MODE && (
-          <div className="bg-accent-primary text-white px-4 py-2 text-xs flex flex-wrap items-center justify-center gap-3 no-print">
-            <span>
-              <strong>Interactive Demo Mode</strong> — Explore with sample data (limited to 1 custom trip; exports &amp; Offline HTML locked).
+          <div className="bg-[#1B2B28] text-white px-4 py-2 text-xs sm:text-sm flex flex-wrap items-center justify-center gap-3 no-print">
+            <span className="font-medium">
+              Live demo — <strong>{demoRemaining} of {DEMO_MAX_CHANGES}</strong> free changes left
             </span>
             <a
               href={getCheckoutUrl()}
-              className="rounded-lg bg-white px-2.5 py-1 font-bold text-accent-primary hover:opacity-90"
+              target={getCheckoutUrl().startsWith("http") ? "_blank" : undefined}
+              rel={getCheckoutUrl().startsWith("http") ? "noopener noreferrer" : undefined}
+              className="rounded-full bg-[#439E85] hover:bg-[#36856F] px-4 py-1 text-xs font-semibold text-white transition-colors"
             >
-              Buy Full Version →
+              Get the full app on Etsy →
             </a>
           </div>
         )}
@@ -522,6 +543,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <GlobalSearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
       <WebTour externalOpen={tourOpen} onExternalClose={() => setTourOpen(false)} />
+      <Dialog
+        open={demoLimitModal}
+        onClose={() => setDemoLimitModal(false)}
+        title="Free Demo Limit Reached"
+        description={`You have used all ${DEMO_MAX_CHANGES} free changes in this live demo.`}
+        maxWidth="sm"
+      >
+        <div className="space-y-4 text-sm text-text-secondary">
+          <p>
+            Get the full Trip Planner to unlock unlimited changes, unlimited
+            trips, JSON/CSV backups, and the standalone Offline HTML edition.
+          </p>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setDemoLimitModal(false)}>
+              Keep Browsing
+            </Button>
+            <a
+              href={getCheckoutUrl()}
+              target={getCheckoutUrl().startsWith("http") ? "_blank" : undefined}
+              rel={getCheckoutUrl().startsWith("http") ? "noopener noreferrer" : undefined}
+            >
+              <Button>Get the full app on Etsy →</Button>
+            </a>
+          </div>
+        </div>
+      </Dialog>
     </div>
   );
 }
