@@ -6,7 +6,7 @@ export const DEMO_MAX_CHANGES = 15;
 const DEMO_CHANGES_KEY = "trip_planner_demo_changes_v1";
 
 export function getCheckoutUrl(): string {
-  return process.env.NEXT_PUBLIC_CHECKOUT_URL || "/demo#pricing";
+  return process.env.NEXT_PUBLIC_CHECKOUT_URL || "https://www.etsy.com";
 }
 
 export function getDemoChangesUsed(): number {
