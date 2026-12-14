@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Download, Upload, Plus, Trash2, Sparkles, FileSpreadsheet, HardDriveDownload } from "lucide-react";
+import { Download, Upload, Plus, Trash2, Sparkles, FileSpreadsheet, HardDriveDownload, Lock } from "lucide-react";
 import { format } from "date-fns";
+import { IS_DEMO_MODE, getCheckoutUrl } from "@/lib/demo-mode";
 import {
   loadStore,
   saveStore,
@@ -415,48 +416,61 @@ export function SettingsClient({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <Button variant="primary" onClick={exportJsonBackup}>
-              <Download className="h-4 w-4" />
-              Backup Full Data (JSON)
-            </Button>
-            <label className="inline-flex h-10 items-center gap-2 rounded-xl border border-border-subtle bg-white px-4 text-sm font-medium text-text-primary hover:bg-bg-primary cursor-pointer">
-              <Upload className="h-4 w-4" />
-              <span>Restore from Backup (JSON)</span>
-              <input
-                type="file"
-                accept="application/json"
-                className="hidden"
-                onChange={importJsonBackup}
-              />
-            </label>
-            <a
-              href="/downloads/trip-planner-offline.zip"
-              download="trip-planner-offline.zip"
-              className="inline-flex h-10 items-center gap-2 rounded-xl bg-accent-soft px-4 text-sm font-medium text-accent-primary hover:bg-[#D7E8E4]"
-            >
-              <HardDriveDownload className="h-4 w-4" />
-              Download Offline HTML (.zip)
-            </a>
-          </div>
+          {IS_DEMO_MODE ? (
+            <div className="rounded-xl border border-accent-primary/30 bg-accent-soft p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <Lock className="h-5 w-5 text-accent-primary shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-sm font-semibold text-text-primary">
+                    Exports &amp; Offline HTML (.zip) are locked in Demo Mode
+                  </p>
+                  <p className="text-xs text-text-secondary mt-0.5">
+                    Purchase the Full Edition to unlock JSON Backup/Restore, CSV exports, unlimited trips, and the standalone Offline HTML package.
+                  </p>
+                </div>
+              </div>
+              <a href={getCheckoutUrl()}>
+                <Button size="sm">Buy Full Version</Button>
+              </a>
+            </div>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button variant="primary" onClick={exportJsonBackup}>
+                  <Download className="h-4 w-4" />
+                  Backup Full Data (JSON)
+                </Button>
+                <label className="inline-flex h-10 items-center gap-2 rounded-xl border border-border-subtle bg-white px-4 text-sm font-medium text-text-primary hover:bg-bg-primary cursor-pointer">
+                  <Upload className="h-4 w-4" />
+                  <span>Restore from Backup (JSON)</span>
+                  <input
+                    type="file"
+                    accept="application/json"
+                    className="hidden"
+                    onChange={importJsonBackup}
+                  />
+                </label>
+              </div>
 
-          <div className="border-t border-border-subtle pt-4 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wide text-text-secondary mr-2">
-              Download CSV:
-            </span>
-            <Button size="sm" variant="outline" onClick={() => exportCsvTable("trips")}>
-              <FileSpreadsheet className="h-3.5 w-3.5" />
-              Trips CSV
-            </Button>
-            <Button size="sm" variant="outline" onClick={() => exportCsvTable("expenses")}>
-              <FileSpreadsheet className="h-3.5 w-3.5" />
-              Expenses CSV
-            </Button>
-            <Button size="sm" variant="outline" onClick={() => exportCsvTable("bookings")}>
-              <FileSpreadsheet className="h-3.5 w-3.5" />
-              Bookings CSV
-            </Button>
-          </div>
+              <div className="border-t border-border-subtle pt-4 flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold uppercase tracking-wide text-text-secondary mr-2">
+                  Download CSV:
+                </span>
+                <Button size="sm" variant="outline" onClick={() => exportCsvTable("trips")}>
+                  <FileSpreadsheet className="h-3.5 w-3.5" />
+                  Trips CSV
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => exportCsvTable("expenses")}>
+                  <FileSpreadsheet className="h-3.5 w-3.5" />
+                  Expenses CSV
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => exportCsvTable("bookings")}>
+                  <FileSpreadsheet className="h-3.5 w-3.5" />
+                  Bookings CSV
+                </Button>
+              </div>
+            </>
+          )}
 
           <div className="border-t border-border-subtle pt-4 flex flex-wrap items-center gap-3">
             <Button
