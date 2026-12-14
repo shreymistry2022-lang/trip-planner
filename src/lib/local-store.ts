@@ -1,4 +1,5 @@
 import { addDays, format } from "date-fns";
+import { IS_DEMO_MODE, isDemoLimitReached, consumeDemoChange } from "@/lib/demo-mode";
 import type {
   Profile,
   TravellerProfile,
@@ -137,9 +138,19 @@ export function saveStore(data: LocalStoreData): void {
 }
 
 export function updateStore(
-  updater: (prev: LocalStoreData) => LocalStoreData
+  updater: (prev: LocalStoreData) => LocalStoreData,
+  options?: { skipDemoCount?: boolean }
 ): LocalStoreData {
   const current = loadStore();
+  if (IS_DEMO_MODE && !options?.skipDemoCount) {
+    if (isDemoLimitReached()) {
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("tp-demo-limit-modal"));
+      }
+      return current;
+    }
+    consumeDemoChange();
+  }
   const next = updater(current);
   saveStore(next);
   return next;
@@ -567,29 +578,31 @@ export function seedDemoTripInStore(): string {
     nextGoals[0].status = "planning";
   }
 
-  updateStore((prev) =>
-    appendActivity(
-      {
-        ...prev,
-        travellers: [...prev.travellers, ...extraTravellers],
-        trips: [trip, ...prev.trips],
-        destinations: [...prev.destinations, ...dests],
-        tripMembers: [...prev.tripMembers, ...newMembers],
-        monthlyBudgets: nextMonthlyBudgets,
-        bookings: [...prev.bookings, ...newBookings],
-        expenses: [newExpense, ...prev.expenses],
-        expenseShares: [...prev.expenseShares, ...newShares],
-        itineraries: [...prev.itineraries, ...newItineraries],
-        bags: [...prev.bags, newBag],
-        packingItems: [...prev.packingItems, ...newPacking],
-        checklistTasks: [...prev.checklistTasks, ...newTasks],
-        goals: nextGoals,
-      },
-      `Loaded sample demo trip "${trip.name}"`,
-      "trip",
-      tripId,
-      "created"
-    )
+  updateStore(
+    (prev) =>
+      appendActivity(
+        {
+          ...prev,
+          travellers: [...prev.travellers, ...extraTravellers],
+          trips: [trip, ...prev.trips],
+          destinations: [...prev.destinations, ...dests],
+          tripMembers: [...prev.tripMembers, ...newMembers],
+          monthlyBudgets: nextMonthlyBudgets,
+          bookings: [...prev.bookings, ...newBookings],
+          expenses: [newExpense, ...prev.expenses],
+          expenseShares: [...prev.expenseShares, ...newShares],
+          itineraries: [...prev.itineraries, ...newItineraries],
+          bags: [...prev.bags, newBag],
+          packingItems: [...prev.packingItems, ...newPacking],
+          checklistTasks: [...prev.checklistTasks, ...newTasks],
+          goals: nextGoals,
+        },
+        `Loaded sample demo trip "${trip.name}"`,
+        "trip",
+        tripId,
+        "created"
+      ),
+    { skipDemoCount: true }
   );
 
   return tripId;
