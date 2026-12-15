@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Download, Upload, Plus, Trash2, Sparkles, FileSpreadsheet, HardDriveDownload, Lock } from "lucide-react";
+import { Download, Upload, Plus, Trash2, Sparkles, FileSpreadsheet, HardDriveDownload, Lock, Moon, Sun } from "lucide-react";
 import { format } from "date-fns";
 import { IS_DEMO_MODE, getCheckoutUrl } from "@/lib/demo-mode";
 import {
@@ -35,7 +35,7 @@ export function SettingsClient({
 }) {
   const router = useRouter();
   const { toast } = useToast();
-  const { theme, setThemeId } = useColorTheme();
+  const { theme, setThemeId, isDark, toggleDark } = useColorTheme();
 
   const [fullName, setFullName] = useState(initialProfile.full_name || "");
   const [country, setCountry] = useState(
@@ -240,11 +240,25 @@ export function SettingsClient({
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Color Combination</CardTitle>
-          <CardDescription>
-            Choose a color palette for your Trip Planner workspace
-          </CardDescription>
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <CardTitle>Appearance &amp; Color Combination</CardTitle>
+            <CardDescription>
+              Switch between Light &amp; Dark mode and choose a color palette for your workspace
+            </CardDescription>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              toggleDark();
+              toast({ title: !isDark ? "Dark mode enabled" : "Light mode enabled" });
+            }}
+          >
+            {isDark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
+            {isDark ? "Light Mode" : "Dark Mode"}
+          </Button>
         </CardHeader>
         <CardContent>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
