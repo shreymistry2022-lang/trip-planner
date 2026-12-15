@@ -34,7 +34,8 @@ import {
   Sun,
 } from "lucide-react";
 import { cn, getInitials } from "@/lib/utils";
-import { loadStore, seedDemoTripInStore } from "@/lib/local-store";
+import { loadStore, seedDemoTripInStore, updateStore } from "@/lib/local-store";
+import { SUPPORTED_CURRENCIES } from "@/lib/constants";
 import {
   IS_DEMO_MODE,
   DEMO_MAX_CHANGES,
@@ -95,6 +96,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [demoLimitModal, setDemoLimitModal] = useState(false);
   const { theme, setThemeId, isDark, toggleDark } = useColorTheme();
   const [fullName, setFullName] = useState("Traveller");
+  const [defaultCurrency, setDefaultCurrency] = useState("USD");
   const [isOnline, setIsOnline] = useState(true);
 
   useEffect(() => {
@@ -123,6 +125,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const store = loadStore();
     if (store.profile.full_name) {
       setFullName(store.profile.full_name);
+    }
+    if (store.profile.default_currency) {
+      setDefaultCurrency(store.profile.default_currency);
     }
   }, [pathname]);
 
@@ -374,6 +379,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 />
               ))}
             </div>
+
+            {/* Quick Currency Switcher */}
+            <select
+              aria-label="Default Currency"
+              title="Change default currency"
+              value={defaultCurrency}
+              onChange={(e) => {
+                const next = e.target.value;
+                setDefaultCurrency(next);
+                updateStore((s) => ({
+                  ...s,
+                  profile: { ...s.profile, default_currency: next },
+                }));
+                window.location.reload();
+              }}
+              className="h-9 max-w-[92px] rounded-xl border border-border-subtle bg-surface px-2 text-xs font-semibold text-text-primary hover:bg-bg-primary focus:outline-none focus:ring-2 focus:ring-accent-primary/30 cursor-pointer"
+            >
+              {SUPPORTED_CURRENCIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.code} ({c.symbol})
+                </option>
+              ))}
+            </select>
 
             {/* Dark Mode Toggle */}
             <button
